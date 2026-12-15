@@ -1,0 +1,39 @@
+Icons from game-icons.net, licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+Authors: Caro-asercion, Delapouite, Lorc, Rihlsul
+Modified: recoloured and placed on circular backgrounds.
+
+Food/canned_food.png  <-  delapouite/opened-food-can.svg
+Food/canned_fish.png  <-  delapouite/canned-fish.svg
+Food/bread.png  <-  delapouite/bread.svg
+Food/water_bottle.png  <-  delapouite/water-bottle.svg
+Food/potato.png  <-  delapouite/potato.svg
+Food/chocolate_bar.png  <-  rihlsul/chocolate-bar.svg
+Food/milk_carton.png  <-  rihlsul/milk-carton.svg
+Medicine/pills.png  <-  delapouite/medicines.svg
+Medicine/pill_bottle.png  <-  delapouite/medicine-pills.svg
+Medicine/bandage.png  <-  lorc/bandage-roll.svg
+Medicine/first_aid_kit.png  <-  delapouite/first-aid-kit.svg
+Medicine/syringe.png  <-  lorc/syringe.svg
+UI/backpack.png  <-  delapouite/backpack.svg
+UI/search.png  <-  lorc/magnifying-glass.svg
+UI/interact_hand.png  <-  lorc/hand.svg
+UI/time_hourglass.png  <-  lorc/hourglass.svg
+UI/ladder.png  <-  delapouite/ladder.svg
+UI/exit_door.png  <-  delapouite/exit-door.svg
+UI/footprint.png  <-  lorc/footprint.svg
+Containers/cardboard_box.png  <-  delapouite/cardboard-box.svg
+Containers/wooden_crate.png  <-  delapouite/wooden-crate.svg
+Containers/fridge.png  <-  caro-asercion/fridge.svg
+Containers/lockers.png  <-  delapouite/lockers.svg
+Containers/desk.png  <-  delapouite/desk.svg
+Containers/bookshelf.png  <-  delapouite/bookshelf.svg
+Containers/toolbox.png  <-  delapouite/toolbox.svg
+UI/circle/shelter_house.png  <-  delapouite/house.svg
+UI/circle/padlock.png  <-  lorc/padlock.svg
+Food/water_jug.png  <-  delapouite/water-gallon.svg
+Food/biscuits.png  <-  delapouite/cookie.svg
+Food/instant_noodles.png  <-  delapouite/noodles.svg
+Food/honey_jar.png  <-  delapouite/honey-jar.svg
+Food/flour_sack.png  <-  delapouite/flour.svg
+Food/sausage.png  <-  delapouite/sausage.svg
+Food/carrots.png  <-  delapouite/carrot.svg

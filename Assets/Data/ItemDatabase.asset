@@ -1,0 +1,167 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f150da05bb78363429638baf6f6ad1e3, type: 3}
+  m_Name: ItemDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::CW2.Scavenge.ItemDatabase
+  items:
+  - id: canned_food
+    displayName: Canned Food
+    category: 0
+    value: 30
+    width: 1
+    height: 1
+    maxStack: 3
+    icon: {fileID: 21300000, guid: c2b0937c226581f45b882e90e63318f3, type: 3}
+  - id: canned_fish
+    displayName: Canned Fish
+    category: 0
+    value: 25
+    width: 1
+    height: 1
+    maxStack: 3
+    icon: {fileID: 21300000, guid: 7f27a9eb82824064ca5dfa444180e450, type: 3}
+  - id: bread
+    displayName: Stale Bread
+    category: 0
+    value: 20
+    width: 1
+    height: 1
+    maxStack: 2
+    icon: {fileID: 21300000, guid: ab7d2ce7b3fbe524cb72241cc175d939, type: 3}
+  - id: water_bottle
+    displayName: Bottled Water
+    category: 0
+    value: 10
+    width: 1
+    height: 1
+    maxStack: 2
+    icon: {fileID: 21300000, guid: 5dbc358c2cc3a764db8c86a09415ac25, type: 3}
+  - id: potato
+    displayName: Potatoes
+    category: 0
+    value: 15
+    width: 1
+    height: 1
+    maxStack: 4
+    icon: {fileID: 21300000, guid: e0899afd81fb1d647bb3563b65306a55, type: 3}
+  - id: chocolate_bar
+    displayName: Chocolate Bar
+    category: 0
+    value: 10
+    width: 1
+    height: 1
+    maxStack: 4
+    icon: {fileID: 21300000, guid: 7d6d38fd7e02f9b44b337d7f1c263ff8, type: 3}
+  - id: milk_carton
+    displayName: Long-life Milk
+    category: 0
+    value: 15
+    width: 1
+    height: 1
+    maxStack: 2
+    icon: {fileID: 21300000, guid: 785d6241e1584ea41acb113e6c895938, type: 3}
+  - id: water_jug
+    displayName: Water Jug
+    category: 0
+    value: 25
+    width: 1
+    height: 1
+    maxStack: 1
+    icon: {fileID: 21300000, guid: 47e936adcc4861b4984c431bdbcd524a, type: 3}
+  - id: biscuits
+    displayName: Biscuits
+    category: 0
+    value: 12
+    width: 1
+    height: 1
+    maxStack: 4
+    icon: {fileID: 21300000, guid: 4b645be08e1abb04a85e0756ace32069, type: 3}
+  - id: instant_noodles
+    displayName: Instant Noodles
+    category: 0
+    value: 20
+    width: 1
+    height: 1
+    maxStack: 3
+    icon: {fileID: 21300000, guid: ce9af4ba528e9e34b92c3c74cfa8a123, type: 3}
+  - id: honey_jar
+    displayName: Jar of Honey
+    category: 0
+    value: 25
+    width: 1
+    height: 1
+    maxStack: 2
+    icon: {fileID: 21300000, guid: 580fa980431d1a34983d98940c09ca57, type: 3}
+  - id: flour_sack
+    displayName: Sack of Flour
+    category: 0
+    value: 45
+    width: 2
+    height: 1
+    maxStack: 1
+    icon: {fileID: 21300000, guid: ec1913ba46657de41bbd2ac6d1d4f4f4, type: 3}
+  - id: sausage
+    displayName: Dried Sausage
+    category: 0
+    value: 30
+    width: 1
+    height: 1
+    maxStack: 2
+    icon: {fileID: 21300000, guid: 8d33a22c157a97844801aeab2dc1eb9b, type: 3}
+  - id: carrots
+    displayName: Frozen Carrots
+    category: 0
+    value: 12
+    width: 1
+    height: 1
+    maxStack: 3
+    icon: {fileID: 21300000, guid: 56328d3d0e09a9548b864e45ab4a03c1, type: 3}
+  - id: pills
+    displayName: Painkillers
+    category: 1
+    value: 15
+    width: 1
+    height: 1
+    maxStack: 5
+    icon: {fileID: 21300000, guid: 64362a4e2f61da54b910ba5fd495b16e, type: 3}
+  - id: pill_bottle
+    displayName: Antibiotics
+    category: 1
+    value: 30
+    width: 1
+    height: 1
+    maxStack: 2
+    icon: {fileID: 21300000, guid: 6e84ced8998dea04facc2751256b9968, type: 3}
+  - id: bandage
+    displayName: Bandage
+    category: 1
+    value: 20
+    width: 1
+    height: 1
+    maxStack: 3
+    icon: {fileID: 21300000, guid: bd2f3326e84ff704c8b41b1607c13d7f, type: 3}
+  - id: first_aid_kit
+    displayName: First Aid Kit
+    category: 1
+    value: 50
+    width: 2
+    height: 1
+    maxStack: 1
+    icon: {fileID: 21300000, guid: ae36a784ac69de0409a8417120ffc947, type: 3}
+  - id: syringe
+    displayName: Morphine Syringe
+    category: 1
+    value: 40
+    width: 1
+    height: 1
+    maxStack: 2
+    icon: {fileID: 21300000, guid: 4c92f70531101b54b8370d79d15c08ff, type: 3}

@@ -1,0 +1,4 @@
+Sound effects: Kenney (kenney.nl) - Impact Sounds, Interface Sounds, RPG Audio - CC0 1.0
+Wind ambience: 'Wind' from OpenGameArt.org (opengameart.org/content/wind) - CC0 1.0
+Footsteps (Steps/Concrete, Steps/Wood, Steps/Ladder): "Footsteps on different surfaces" by congusbongus, OpenGameArt.org (opengameart.org/content/footsteps-on-different-surfaces) - CC BY 3.0. Derived from freesound.org sounds by swuing: footstep-concrete.wav (freesound.org/people/swuing/sounds/38873/) and footstep-wood.wav (freesound.org/people/swuing/sounds/38876/). Ladder rungs are the wood steps pitched down and filtered.
+Map music: "Of Stone (Strings Loop)" by Trevor Lentz, OpenGameArt.org (opengameart.org/node/172050) - CC BY 4.0. Loudness normalised.
