@@ -1,0 +1,266 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public class EndingResult
+{
+    public string id, title, tier, body;
+}
+
+// Day loop for the bunker half of the game.
+// Add this to one empty GameObject (it adds BunkerUI automatically).
+[RequireComponent(typeof(BunkerUI))]
+public class BunkerManager : MonoBehaviour
+{
+    BunkerUI ui;
+    readonly List<string> report = new List<string>();
+    bool scavengedToday;
+    bool gameOver;
+
+    public bool ScavengedToday { get { return scavengedToday; } }
+    public bool GameOver { get { return gameOver; } }
+
+    void Start()
+    {
+        ui = GetComponent<BunkerUI>();
+        ui.Init(this);
+        NewGame();
+    }
+
+    public void NewGame()
+    {
+        GameState.NewGame();
+        EventLibrary.Reset();
+        report.Clear();
+        scavengedToday = false;
+        gameOver = false;
+        ui.SetReport("Day 1. The blizzard has just begun. Decide tonight's rations.");
+        ui.Refresh();
+    }
+
+    // ---------------- player actions ----------------
+
+    public void SetRation(int group, Ration r)
+    {
+        GameState.Group(group).ration = r;
+        ui.Refresh();
+    }
+
+    public void TreatSick(int group)
+    {
+        var g = GameState.Group(group);
+        int n = Mathf.Min(g.sick, GameState.Medicine);
+        if (n <= 0) return;
+        GameState.Medicine -= n;
+        g.sick -= n;
+        g.satisfaction = Mathf.Clamp(g.satisfaction + 3f * n, 0f, 100f);
+        ui.Refresh();
+    }
+
+    // Stand-in for your teammate's scavenging result, so you can demo the loop alone.
+    public void DemoScavenge()
+    {
+        if (scavengedToday || gameOver) return;
+        scavengedToday = true;
+        int food = Random.Range(12, 23), water = Random.Range(4, 9), med = Random.Range(0, 3);
+        GameState.AddSupplies(food, water, med);
+        ui.SetReport("[Demo] The scavengers return with " + food + " food, " + water + " water and " + med + " medicine.");
+        ui.Refresh();
+    }
+
+    public void DebugAddFood()
+    {
+        GameState.AddSupplies(20, 0, 1);
+        ui.Refresh();
+    }
+
+    // ---------------- the night ----------------
+
+    public void EndDay()
+    {
+        if (gameOver) return;
+        report.Clear();
+        Settle();
+
+        var bad = CheckBlizzardFail();
+        if (bad != null) { Finish(bad); return; }
+
+        if (GameState.Day >= GameConfig.TotalDays) { Finish(FinalJudgment()); return; }
+
+        var card = EventLibrary.Draw();
+        ui.SetReport(string.Join("\n", report.ToArray()));
+        ui.Refresh();
+        ui.ShowEvent(card, AdvanceDay);
+    }
+
+    void AdvanceDay()
+    {
+        // An event can also change things enough to end the game.
+        var bad = CheckBlizzardFail();
+        if (bad != null) { Finish(bad); return; }
+
+        GameState.Day++;
+        scavengedToday = false;
+        string prefix = "Day " + GameState.Day + ".";
+        ui.SetReport(report.Count > 0 ? prefix + " Last night:\n" + string.Join("\n", report.ToArray()) : prefix);
+        ui.Refresh();
+    }
+
+    void Finish(EndingResult e)
+    {
+        gameOver = true;
+        ui.Refresh();
+        ui.ShowEnding(e);
+    }
+
+    void Settle()
+    {
+        var fam = GameState.Family;
+        var outs = GameState.Outsiders;
+        fam.prevSatisfaction = fam.satisfaction;
+        outs.prevSatisfaction = outs.satisfaction;
+
+        if (fam.headcount > 0 && outs.headcount > 0 && fam.ration < outs.ration)
+            GameState.FavorDays++;
+
+        // 1. Feed (the family eats first, then the outsiders, from the same stock)
+        for (int i = 0; i < 2; i++)
+        {
+            var g = GameState.Group(i);
+            if (g.headcount <= 0) continue;
+
+            float per = g.ration == Ration.Full ? 1f : g.ration == Ration.Half ? 0.5f : 0f;
+            int need = Mathf.CeilToInt(g.headcount * per);
+            int used = Mathf.Min(need, GameState.Food);
+            GameState.Food -= used;
+            float scale = need > 0 ? used / (float)need : 0f;
+            if (need > 0 && scale < 1f) report.Add("There wasn't enough food to feed the " + g.name.ToLower() + " properly.");
+
+            float baseGain = g.ration == Ration.Full ? GameConfig.FullGain : g.ration == Ration.Half ? GameConfig.HalfGain : 0f;
+            g.fullness = Mathf.Clamp(g.fullness - GameConfig.DailyDecay + baseGain * scale, 0f, 100f);
+        }
+
+        // 2. Satisfaction
+        for (int i = 0; i < 2; i++)
+        {
+            var g = GameState.Group(i);
+            if (g.headcount <= 0) continue;
+
+            float f = g.fullness;
+            float d = f >= 70f ? 6f : f >= 50f ? 2f : f >= 30f ? -4f : -10f;
+
+            // Fairness
+            if (i == 0 && outs.headcount > 0 && outs.fullness > fam.fullness + 10f) d -= 6f;
+            if (i == 1 && fam.headcount > 0 && fam.fullness + 10f < outs.fullness && d > 0f) d *= 0.5f;
+
+            g.satisfaction = Mathf.Clamp(g.satisfaction + d, 0f, 100f);
+        }
+
+        // 3. Illness and starvation
+        for (int i = 0; i < 2; i++)
+        {
+            var g = GameState.Group(i);
+            if (g.headcount <= 0) continue;
+
+            int existing = g.sick;
+            for (int k = 0; k < existing; k++)
+                if (Random.value < GameConfig.WorsenChance) Kill(g, "illness", true);
+
+            if (g.headcount > 0 && g.fullness < 60f && g.sick < g.headcount &&
+                Random.value < (100f - g.fullness) / 100f * GameConfig.SickChanceScale)
+            {
+                g.sick++;
+                report.Add("Someone among the " + g.name.ToLower() + " has started coughing badly.");
+            }
+
+            if (g.headcount > 0 && g.fullness <= 0f && Random.value < GameConfig.StarveDeathChance)
+                Kill(g, "starvation", false);
+        }
+
+        // 4. Low-satisfaction streaks
+        for (int i = 0; i < 2; i++)
+        {
+            var g = GameState.Group(i);
+            if (g.headcount <= 0) continue;
+            if (g.satisfaction < GameConfig.LowSat)
+            {
+                g.lowSatDays++;
+                if (g.lowSatDays == 1)
+                    report.Add(i == 0 ? "The family's patience is close to breaking."
+                                      : "The outsiders are muttering. This can't go on.");
+            }
+            else g.lowSatDays = 0;
+        }
+    }
+
+    void Kill(GroupData g, string cause, bool wasSick)
+    {
+        g.headcount = Mathf.Max(0, g.headcount - 1);
+        if (wasSick) g.sick = Mathf.Max(0, g.sick - 1);
+        g.sick = Mathf.Min(g.sick, g.headcount);
+        g.satisfaction = Mathf.Clamp(g.satisfaction - 5f, 0f, 100f);
+        GameState.Deaths.Add("Day " + GameState.Day + ": one of the " + g.name.ToLower() + " (" + cause + ")");
+        report.Add("One of the " + g.name.ToLower() + " died in the night (" + cause + ").");
+    }
+
+    // ---------------- endings ----------------
+
+    EndingResult CheckBlizzardFail()
+    {
+        var fam = GameState.Family;
+        var outs = GameState.Outsiders;
+        bool famDead = fam.headcount <= 0, outDead = outs.headcount <= 0;
+
+        if (famDead && outDead)
+            return Make("wipeout", "Nobody Left", "Bad",
+                "The bunker is silent. The blizzard outside is as indifferent as it was on the first day.");
+
+        bool fFail = !famDead && fam.lowSatDays >= GameConfig.LowDaysToFail;
+        bool oFail = !outDead && outs.lowSatDays >= GameConfig.LowDaysToFail;
+
+        // If both break on the same day, the outsiders' revolt wins.
+        if (oFail)
+            return Make("rebellion", "The Door Opens From Inside", "Bad",
+                "In the dark hours the newcomers moved together. Nobody woke who might have stopped them. They took everything and were gone before the snow settled.");
+
+        if (fFail)
+            return Make("family_leaves", "The Family Walks Out", "Bad",
+                "Your family stopped believing in you. Before dawn they took the food they could carry and left. You and the outsiders are left with empty shelves and the storm.");
+
+        return null;
+    }
+
+    EndingResult FinalJudgment()
+    {
+        var fam = GameState.Family;
+        var outs = GameState.Outsiders;
+        bool fh = fam.headcount > 0 && fam.satisfaction >= GameConfig.HighSat;
+        bool oh = outs.headcount > 0 && outs.satisfaction >= GameConfig.HighSat;
+
+        string favor = GameState.FavorDays > 0
+            ? "\n\nFor " + GameState.FavorDays + " nights, your family ate less than the strangers did."
+            : "";
+
+        if (!fh && !oh)
+            return Make("fable", "The Wild Goats", "Bad",
+                "The snow stops. By midday the outsiders are at the door with their packs. Your family watches from the corner, and nobody tries to stop either group.\n\n\"You treated them like that,\" one of the outsiders says. \"One day new people will come, and you'll do the same to us.\"" + favor);
+
+        if (fh && !oh)
+            return Make("outsiders_leave", "Thaw", "Mixed",
+                "Your family still trusts you. But when the snow stops, the outsiders shoulder their packs and walk away without turning around." + favor);
+
+        if (!fh && oh)
+            return Make("home_gone_cold", "Full House, Cold Hearth", "Mixed",
+                "The outsiders stay, grateful for the shelter. But your family sets their bowls down without looking at you. The bunker is full, and it no longer feels like home.");
+
+        return Make("good", "Spring", "Good",
+            "The snow stops and nobody leaves. Everyone who is still here steps outside together and squints at the grey sky. You made it through the winter.");
+    }
+
+    EndingResult Make(string id, string title, string tier, string body)
+    {
+        string deaths;
+        if (GameState.Deaths.Count == 0) deaths = "\n\nNobody died.";
+        else deaths = "\n\nWe lost:\n" + string.Join("\n", GameState.Deaths.ToArray());
+        return new EndingResult { id = id, title = title, tier = tier, body = body + deaths };
+    }
+}

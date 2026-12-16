@@ -1,0 +1,33 @@
+// All tunable numbers live here so balancing never means hunting through code.
+// Every value is a starting point from the design draft, not a final decision.
+public static class GameConfig
+{
+    // Length of the blizzard. Teammate suggested 10 or 14 days (7 felt too short).
+    public const int TotalDays = 10;
+
+    // Satisfaction thresholds (hidden from the player)
+    public const float LowSat = 30f;      // below this = danger
+    public const float HighSat = 80f;     // "high" for the final judgment
+    public const int LowDaysToFail = 2;   // consecutive low days -> bad ending (teammate: maybe 3)
+
+    // Fullness
+    public const float DailyDecay = 20f;  // fullness lost every night
+    public const float FullGain = 35f;    // gained from a full ration
+    public const float HalfGain = 15f;    // gained from a half ration
+
+    // Warning colours on the card (bar turns red)
+    public const float WarnFullness = 30f;
+    public const float WarnSatisfaction = 40f;
+
+    // Illness (hidden)
+    public const float SickChanceScale = 0.35f;   // chance = (100 - fullness)/100 * this, only if fullness < 60
+    public const float WorsenChance = 0.25f;      // an untreated sick person dies with this chance each night
+    public const float StarveDeathChance = 0.30f; // when fullness is 0
+
+    // Starting values
+    public const int StartFood = 45;
+    public const int StartWater = 30;
+    public const int StartMedicine = 2;
+    public const int FamilyStart = 8;
+    public const int OutsiderStart = 6;
+}
