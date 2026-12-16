@@ -46,6 +46,8 @@ public static class GameState
     public static int MedicalKits;       // big medicine (first aid kit, IV drip): reserved for severe illness
     public static bool Started;          // false until the first NewGame(), so returning from scavenging doesn't reset
     public static bool ScavengedToday;   // one trip per day; lives here because the shelter scene reloads
+    public static string TodayLocation;  // where the protagonist went today (a team can't be sent there)
+    public static Expedition Away;       // the team that is out scavenging, if any
     public static GroupData Family, Outsiders;
     public static int FavorDays;          // hidden: nights the family was fed less than the outsiders
     public static int OutsiderWave = 1;   // which batch of outsiders has arrived
@@ -67,6 +69,8 @@ public static class GameState
         Deaths.Clear();
         flags.Clear();
         ScavengedToday = false;
+        TodayLocation = null;
+        Away = null;
         Started = true;
     }
 

@@ -73,7 +73,44 @@ public class BunkerUI : MonoBehaviour
             canvas = canvas.rootCanvas;
             dayDisplay = gameObject.AddComponent<DayDisplay>();
             dayDisplay.Init(canvas, dayText, dayWindClip, dayStampClip);
+            BuildDispatch(canvas);
         }
+    }
+
+    // ---- dispatch: a second button next to "Go Scavenging" and the runtime-built window ----
+    DispatchPanel dispatchPanel;
+    Button dispatchButton;
+    TMP_Text dispatchLabel;
+
+    void BuildDispatch(Canvas canvas)
+    {
+        if (scavengeButton == null) return;
+        dispatchButton = Instantiate(scavengeButton, scavengeButton.transform.parent);
+        dispatchButton.name = "DispatchButton";
+        dispatchButton.onClick.RemoveAllListeners();
+        var rt = (RectTransform)dispatchButton.transform;
+        var src = (RectTransform)scavengeButton.transform;
+        float w = src.anchorMax.x - src.anchorMin.x;
+        rt.anchorMin = new Vector2(src.anchorMax.x + 0.01f, src.anchorMin.y);
+        rt.anchorMax = new Vector2(src.anchorMax.x + 0.01f + w, src.anchorMax.y);
+        dispatchLabel = dispatchButton.GetComponentInChildren<TMP_Text>(true);
+
+        var font = dispatchLabel != null ? dispatchLabel.font : null;
+        dispatchPanel = gameObject.AddComponent<DispatchPanel>();
+        dispatchPanel.Init(canvas, font, groups, Refresh);
+        dispatchButton.onClick.AddListener(() => { if (card != null) card.Hide(); dispatchPanel.Open(); });
+    }
+
+    void RefreshDispatch()
+    {
+        if (dispatchButton == null) return;
+        var away = GameState.Away;
+        string reason = Expedition.CantSendReason();
+        dispatchButton.interactable = reason == null && !Manager.GameOver;
+        if (dispatchLabel != null)
+            dispatchLabel.text = away != null
+                ? "Team out <size=70%>(back Day " + away.returnDay + ")</size>"
+                : "Send a Team";
     }
 
     // Full-screen "DAY n" card; calls onDone when it has faded out (immediately if there is no canvas).
@@ -150,6 +187,7 @@ public class BunkerUI : MonoBehaviour
 
         if (scavengeButton != null) scavengeButton.interactable = !Manager.ScavengedToday && !Manager.GameOver;
         if (endDayButton != null) endDayButton.interactable = !Manager.GameOver;
+        RefreshDispatch();
 
         if (card != null && card.IsOpen) card.Refresh(false);
         if (debugPanel != null && debugPanel.activeSelf) RefreshDebug();

@@ -363,6 +363,14 @@ namespace CW2.Scavenge
                 goButton.interactable = false;
                 return;
             }
+            if (GameState.Away != null && GameState.Away.location == l.displayName)
+            {
+                infoText.text = "Your team is out here.\nBack on Day " + GameState.Away.returnDay + ".";
+                noteText.text = l.note;
+                goLabel.text = "TEAM OUT";
+                goButton.interactable = false;
+                return;
+            }
             int secs = Mathf.RoundToInt(l.minutesOnSite * 60f);
             infoText.text =
                 $"Distance   {l.distance}\n" +
@@ -381,6 +389,7 @@ namespace CW2.Scavenge
             if (string.IsNullOrEmpty(l.sceneName)) return;
             Click();
             GameState.ScavengedToday = true;   // one trip per day (shelter side)
+            GameState.TodayLocation = l.displayName;   // a dispatched team can't be sent here today
             SceneManager.LoadScene(l.sceneName);
         }
 

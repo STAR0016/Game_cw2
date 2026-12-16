@@ -170,6 +170,8 @@ public class BunkerManager : MonoBehaviour
 
         GameState.Day++;
         GameState.ScavengedToday = false;
+        GameState.TodayLocation = null;
+        Expedition.TryReturn(report);      // a dispatched team may be back this morning
         string prefix = "Day " + GameState.Day + ".";
         ui.SetReport(report.Count > 0 ? prefix + " Last night:\n" + string.Join("\n", report.ToArray()) : prefix);
         ui.Refresh();
@@ -303,7 +305,10 @@ public class BunkerManager : MonoBehaviour
     {
         var fam = GameState.Family;
         var outs = GameState.Outsiders;
-        bool famDead = fam.headcount <= 0, outDead = outs.headcount <= 0;
+        // people out on a dispatch are still alive
+        var away = GameState.Away;
+        bool famDead = fam.headcount <= 0 && !(away != null && away.group == 0);
+        bool outDead = outs.headcount <= 0 && !(away != null && away.group == 1);
 
         if (famDead && outDead)
             return Make("wipeout", "Nobody Left", "Bad",
