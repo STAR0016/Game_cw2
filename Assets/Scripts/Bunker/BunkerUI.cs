@@ -167,6 +167,15 @@ public class BunkerUI : MonoBehaviour
 #endif
     }
 
+    static bool F3Pressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.f3Key.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.F3);
+#endif
+    }
+
     void Update()
     {
         if (Manager == null) return;
@@ -177,6 +186,7 @@ public class BunkerUI : MonoBehaviour
             Refresh();
         }
         if (F2Pressed() && DebugVisible) Manager.DebugAddFood();
+        if (F3Pressed() && DebugVisible) Manager.DebugGoodEnding();
     }
 
     // ====================== called by BunkerManager ======================
@@ -242,7 +252,7 @@ public class BunkerUI : MonoBehaviour
     {
         if (debugText == null && skin == null) return;
         var sb = new StringBuilder();
-        sb.AppendLine("DEBUG  (F1 hide, F2 +20 food +1 medicine while open)");
+        sb.AppendLine("DEBUG  (F1 hide, F2 +15 food +1 medicine, F3 jump to the good ending)");
         sb.AppendLine("Day " + GameState.Day + "/" + GameConfig.TotalDays + "   Food " + GameState.Food + "  Med " + GameState.Medicine + "  Kits " + GameState.MedicalKits);
         for (int i = 0; i < 2; i++)
         {

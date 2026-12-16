@@ -158,8 +158,22 @@ public class BunkerManager : MonoBehaviour
 
     public void DebugAddFood()
     {
-        GameState.AddSupplies(20, 1);
+        GameState.AddSupplies(15, 1);
         ui.Refresh();
+    }
+
+    // Test shortcut: jump straight to the good ending through the real final judgment.
+    public void DebugGoodEnding()
+    {
+        if (gameOver) return;
+        for (int i = 0; i < 2; i++)
+        {
+            var g = GameState.Group(i);
+            g.headcount = Mathf.Max(1, g.headcount);
+            g.satisfaction = 95f;
+            g.lowSatDays = 0;
+        }
+        Finish(FinalJudgment());
     }
 
     // ---------------- the night ----------------
