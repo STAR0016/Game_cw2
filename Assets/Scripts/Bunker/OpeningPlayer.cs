@@ -16,10 +16,10 @@ public class OpeningPlayer : MonoBehaviour
 
     static readonly string[] Captions =
     {
-        "The storm came without warning. In three days, the city was gone.",
-        "I got my family to the old house before the roads closed.",
-        "Food for a few days. The radio said the storm would last ten.",
-        "Then, on the first night, someone knocked.",
+        "Nobody worried when the snow began. It was just another winter, until it turned into a blizzard that killed the power, buried the roads and tore the city apart. We had to save ourselves.",
+        "Before the roads closed, I led my family out: my wife and son, my parents and hers, and my two cousins. The old house at the edge of town was all we had left.",
+        "Four cans, half a sack of flour, a few bottles of water. Not enough for nine people. Then the radio crackled one last time: the storm would last ten days.",
+        "That first night, someone knocked. Six strangers, half-frozen, begging to come in. Every mouth I fed would be taken from my own family. I opened the door anyway.",
     };
 
     // Per slide: start/end zoom and pan direction (in fractions of the screen).
@@ -33,8 +33,8 @@ public class OpeningPlayer : MonoBehaviour
     };
 
     const float FadeTime = 1.1f;
-    const float MinSlideTime = 6.5f;      // a slide stays at least this long unless the player skips
-    const float TypeSpeed = 38f;          // characters per second
+    const float MinSlideTime = 9f;        // a slide stays at least this long unless the player skips (3-line captions)
+    const float TypeSpeed = 45f;          // characters per second
 
     Font font;
     AudioClip windClip, knockClip, typeClip;
