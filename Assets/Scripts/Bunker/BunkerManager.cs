@@ -53,6 +53,7 @@ public class BunkerManager : MonoBehaviour
         gameOver = false;
         ui.SetReport("Day 1. The blizzard has just begun. Go out and scavenge, then decide tonight's rations.");
         ui.Refresh();
+        ui.ShowDayBanner(1);
     }
 
     // Turns what came back in the backpack into shelter supplies.
@@ -139,6 +140,7 @@ public class BunkerManager : MonoBehaviour
         string prefix = "Day " + GameState.Day + ".";
         ui.SetReport(report.Count > 0 ? prefix + " Last night:\n" + string.Join("\n", report.ToArray()) : prefix);
         ui.Refresh();
+        ui.ShowDayBanner(GameState.Day);
     }
 
     void Finish(EndingResult e)

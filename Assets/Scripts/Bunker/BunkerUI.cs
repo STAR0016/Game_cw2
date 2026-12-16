@@ -33,11 +33,16 @@ public class BunkerUI : MonoBehaviour
     public EventPanelView eventPanel;
     public EndingPanelView endingPanel;
 
+    [Header("Day display (calendar strip + new-day card)")]
+    public AudioClip dayWindClip;
+    public AudioClip dayStampClip;
+
     [Header("Debug panel (F1)")]
     public GameObject debugPanel;
     public TMP_Text debugText;
 
     public BunkerManager Manager { get; private set; }
+    DayDisplay dayDisplay;
 
     // ====================== setup ======================
 
@@ -60,6 +65,21 @@ public class BunkerUI : MonoBehaviour
         if (endDayButton != null) endDayButton.onClick.AddListener(m.EndDay);
         if (scavengeButton != null) scavengeButton.onClick.AddListener(m.GoScavenge);
         if (debugPanel != null) debugPanel.SetActive(false);
+
+        Canvas canvas = dayText != null ? dayText.canvas : FindAnyObjectByType<Canvas>();
+        if (canvas != null)
+        {
+            canvas = canvas.rootCanvas;
+            dayDisplay = gameObject.AddComponent<DayDisplay>();
+            dayDisplay.Init(canvas, dayText, dayWindClip, dayStampClip);
+        }
+    }
+
+    // Full-screen "DAY n" card; calls onDone when it has faded out (immediately if there is no canvas).
+    public void ShowDayBanner(int day, Action onDone = null)
+    {
+        if (dayDisplay != null) dayDisplay.ShowBanner(day, onDone);
+        else if (onDone != null) onDone();
     }
 
     // Works with the old Input Manager, the new Input System, or both.
@@ -117,7 +137,9 @@ public class BunkerUI : MonoBehaviour
     {
         if (Manager == null || GameState.Family == null) return;
 
-        if (dayText != null) dayText.text = "Day " + GameState.Day + " / " + GameConfig.TotalDays;
+        if (dayText != null) dayText.text = "Day " + GameState.Day + " / " + GameConfig.TotalDays
+                                            + "   <size=70%><color=#FFB861>" + DayDisplay.TemperatureOn(GameState.Day) + "\u00B0C</color></size>";
+        if (dayDisplay != null) dayDisplay.RefreshCalendar(GameState.Day);
         if (foodText != null) foodText.text = string.Format(foodFormat, GameState.Food);
         if (medicineText != null) medicineText.text = string.Format(medicineFormat, GameState.Medicine);
 

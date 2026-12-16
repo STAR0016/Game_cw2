@@ -3015,6 +3015,8 @@ MonoBehaviour:
   card: {fileID: 1726969243}
   eventPanel: {fileID: 1716829719}
   endingPanel: {fileID: 1450850340}
+  dayWindClip: {fileID: 8300000, guid: f8e17dcc82a89e14da4932b73a66c286, type: 3}
+  dayStampClip: {fileID: 8300000, guid: 5029f680cd064214f8eff496114d6fbe, type: 3}
   debugPanel: {fileID: 1359795042}
   debugText: {fileID: 1109833214}
 --- !u!4 &787290438
