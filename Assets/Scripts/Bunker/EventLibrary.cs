@@ -26,6 +26,9 @@ public static class EventLibrary
     static List<EventCard> cards;
     static readonly HashSet<string> seen = new HashSet<string>();
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetSession() { seen.Clear(); feverGroup = null; }
+
     public static void Reset() { seen.Clear(); }
 
     static void Sat(GroupData g, float d) { g.satisfaction = Mathf.Clamp(g.satisfaction + d, 0f, 100f); }

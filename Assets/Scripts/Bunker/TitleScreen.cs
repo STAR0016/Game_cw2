@@ -19,6 +19,8 @@ public class TitleScreen : MonoBehaviour
     CanvasGroup group;
     RawImage bg;
     CreditsPanel credits;
+    Image cover;          // opaque black on top: fades out on arrival, back in when leaving
+    Coroutine fadeIn;
     bool leaving;
     float t;
 
@@ -64,19 +66,24 @@ public class TitleScreen : MonoBehaviour
             wind = gameObject.AddComponent<AudioSource>();
             wind.clip = windClip; wind.loop = true; wind.volume = 0f; wind.Play();
         }
-        StartCoroutine(FadeIn());
+        // Opaque from the very first frame, so nothing underneath can flash before the menu is visible.
+        cover = MenuUI.Shade(canvas, 1f);
+        cover.color = Color.black;
+        fadeIn = StartCoroutine(FadeIn());
     }
 
     IEnumerator FadeIn()
     {
-        group.alpha = 0f;
+        group.alpha = 1f;
         for (float k = 0; k < 1.2f; k += Time.unscaledDeltaTime)
         {
-            group.alpha = k / 1.2f;
-            if (wind != null) wind.volume = 0.45f * group.alpha;
+            float a = k / 1.2f;
+            cover.color = new Color(0, 0, 0, 1f - a);
+            if (wind != null) wind.volume = 0.45f * a;
             yield return null;
         }
-        group.alpha = 1f;
+        cover.color = new Color(0, 0, 0, 0);
+        cover.raycastTarget = false;
     }
 
     void Update()
@@ -98,12 +105,15 @@ public class TitleScreen : MonoBehaviour
     {
         group.interactable = false;
         // fade to black (the opening also starts from black), not to the shelter underneath
-        var black = MenuUI.Shade((RectTransform)transform.GetChild(0), 0f);
-        black.color = new Color(0, 0, 0, 0);
+        if (fadeIn != null) StopCoroutine(fadeIn);
+        var black = cover;
+        black.raycastTarget = true;
+        black.transform.SetAsLastSibling();
         float v0 = wind != null ? wind.volume : 0f;
+        float a0 = black.color.a;
         for (float k = 0; k < 0.9f; k += Time.unscaledDeltaTime)
         {
-            black.color = new Color(0, 0, 0, k / 0.9f);
+            black.color = new Color(0, 0, 0, Mathf.Lerp(a0, 1f, k / 0.9f));
             if (wind != null) wind.volume = v0 * (1f - k / 0.9f);
             yield return null;
         }
@@ -264,10 +274,12 @@ public class EndCredits : MonoBehaviour
         var go = new GameObject("EndCredits");
         var e = go.AddComponent<EndCredits>();
         var canvas = MenuUI.MakeCanvas(go.transform, 450);
+        // The darkened ending picture is there at once (the ending page just showed it the same way);
+        // only the credits card fades in, so the shelter never shows in between.
         MenuUI.Background(canvas, Resources.Load<Texture2D>("Ending/Good"));
         MenuUI.Shade(canvas, 0.6f);
-        var group = canvas.gameObject.AddComponent<CanvasGroup>();
-        CreditsPanel.Create(canvas, null, () => { Destroy(go); if (playAgain != null) playAgain(); });
+        var panel = CreditsPanel.Create(canvas, null, () => { Destroy(go); if (playAgain != null) playAgain(); });
+        var group = panel.gameObject.AddComponent<CanvasGroup>();
         e.StartCoroutine(Fade(group));
     }
 

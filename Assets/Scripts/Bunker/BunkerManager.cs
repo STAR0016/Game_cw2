@@ -27,6 +27,13 @@ public class BunkerManager : MonoBehaviour
     // The last scavenging result that was already turned into supplies (scene reloads must not add it twice).
     static RaidResult appliedRaid;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetSession()
+    {
+        titleShown = false;
+        appliedRaid = null;
+    }
+
     BunkerUI ui;
     readonly List<string> report = new List<string>();
     bool gameOver;

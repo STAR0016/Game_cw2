@@ -56,6 +56,24 @@ public static class GameState
     // flag name -> the day it was set (lets events say "two days after...")
     static Dictionary<string, int> flags = new Dictionary<string, int>();
 
+    // Unity keeps static fields between play sessions when domain reload is off (Enter Play Mode Options),
+    // so every session starts from a clean slate here.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetSession()
+    {
+        Day = 1;
+        Food = Medicine = MedicalKits = 0;
+        Started = false;
+        ScavengedToday = false;
+        TodayLocation = null;
+        Away = null;
+        Family = Outsiders = null;
+        FavorDays = 0;
+        OutsiderWave = 1;
+        Deaths.Clear();
+        flags.Clear();
+    }
+
     public static void NewGame()
     {
         Day = 1;

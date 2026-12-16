@@ -22,6 +22,9 @@ namespace CW2.Scavenge
     {
         public static RaidResult LastResult;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetSession() { LastResult = null; }
+
         public ScavengeLevel level;
         public ScavengePlayer player;
         public ScavengeUI ui;
