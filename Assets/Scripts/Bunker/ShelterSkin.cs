@@ -1048,6 +1048,16 @@ public class EndingPage : MonoBehaviour
     SkinButton again;
     Action restart;
 
+    // The good ending shows its picture first (Resources/Ending/Good), then darkens it and brings the text in.
+    const string GoodPicture = "Ending/Good";
+    const float PictureFade = 1.5f, PictureHold = 3.5f, TextFade = 1.4f;
+    const float TextDarken = 0.78f;
+    RawImage picture;
+    Image darken;
+    CanvasGroup content;
+    Coroutine reveal;
+    bool skip;
+
     public static EndingPage Create(Transform parent, Font font)
     {
         var rt = Skin.Rect("EndingPage", parent);
@@ -1061,16 +1071,32 @@ public class EndingPage : MonoBehaviour
 
     void Build()
     {
-        Skin.Overlay(transform, 0.88f);
-        tier = Skin.Label("Tier", transform, font, 26, ShelterSkin.Dim, TextAnchor.UpperCenter);
+        // full-screen picture behind everything (only used by the good ending)
+        var pr = Skin.Rect("Picture", transform);
+        Skin.Stretch(pr);
+        picture = pr.gameObject.AddComponent<RawImage>();
+        picture.raycastTarget = false;
+        var fit = pr.gameObject.AddComponent<AspectRatioFitter>();
+        fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        fit.aspectRatio = 16f / 9f;
+        pr.gameObject.SetActive(false);
+
+        darken = Skin.Overlay(transform, 0.88f);
+
+        var c = Skin.Rect("Content", transform);
+        Skin.Stretch(c);
+        content = c.gameObject.AddComponent<CanvasGroup>();
+        // the texts and the button live in Content, so they can fade together
+
+        tier = Skin.Label("Tier", c, font, 26, ShelterSkin.Dim, TextAnchor.UpperCenter);
         Skin.Place(tier.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -150), new Vector2(1200, 40));
-        title = Skin.Label("Title", transform, font, 66, ShelterSkin.Amber, TextAnchor.UpperCenter);
+        title = Skin.Label("Title", c, font, 66, ShelterSkin.Amber, TextAnchor.UpperCenter);
         Skin.Place(title.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -196), new Vector2(1600, 90));
-        body = Skin.Label("Body", transform, font, 30, ShelterSkin.Cream, TextAnchor.UpperCenter);
+        body = Skin.Label("Body", c, font, 30, ShelterSkin.Cream, TextAnchor.UpperCenter);
         body.horizontalOverflow = HorizontalWrapMode.Wrap;
         body.lineSpacing = 1.2f;
         Skin.Place(body.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -330), new Vector2(1200, 560));
-        again = SkinButton.Create(transform, font, "Play again  →", 36, () => { if (restart != null) restart(); }, ShelterSkin.Amber);
+        again = SkinButton.Create(c, font, "Play again  →", 36, () => { if (restart != null) restart(); }, ShelterSkin.Amber);
         Skin.Place(again.Rect, new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(0, 90), new Vector2(10, 54));
     }
 
@@ -1082,7 +1108,85 @@ public class EndingPage : MonoBehaviour
         tier.text = e.tier == "Good" ? "a good ending" : e.tier == "Mixed" ? "a bittersweet ending" : "a bad ending";
         title.text = e.title;
         body.text = e.body;
+
+        if (reveal != null) { StopCoroutine(reveal); reveal = null; }
+        var tex = e.id == "good" ? Resources.Load<Texture2D>(GoodPicture) : null;
+        if (tex != null)
+        {
+            picture.texture = tex;
+            picture.GetComponent<AspectRatioFitter>().aspectRatio = (float)tex.width / tex.height;
+            reveal = StartCoroutine(Reveal());
+        }
+        else
+        {
+            picture.gameObject.SetActive(false);
+            SetDarken(0.88f);
+            SetContent(1f);
+        }
     }
 
-    public void Hide() { gameObject.SetActive(false); }
+    public void Hide()
+    {
+        if (reveal != null) { StopCoroutine(reveal); reveal = null; }
+        gameObject.SetActive(false);
+    }
+
+    void SetDarken(float a) { var col = darken.color; col.a = a; darken.color = col; }
+
+    void SetContent(float a)
+    {
+        content.alpha = a;
+        content.interactable = content.blocksRaycasts = a >= 0.99f;
+    }
+
+    void Update()
+    {
+        if (reveal == null) return;
+        bool click;
+#if ENABLE_INPUT_SYSTEM
+        var mouse = UnityEngine.InputSystem.Mouse.current;
+        var kb = UnityEngine.InputSystem.Keyboard.current;
+        click = (mouse != null && mouse.leftButton.wasPressedThisFrame)
+             || (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame));
+#else
+        click = Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Escape);
+#endif
+        if (click) skip = true;
+    }
+
+    // Black -> the picture fades in and slowly pushes in -> it darkens and the text rises over it.
+    IEnumerator Reveal()
+    {
+        skip = false;
+        picture.gameObject.SetActive(true);
+        picture.color = new Color(1, 1, 1, 0);
+        picture.rectTransform.localScale = Vector3.one;
+        SetDarken(1f);
+        SetContent(0f);
+
+        const float zoomTime = 30f;   // the push-in keeps going slowly while the text is up
+        float t = 0f;
+        float textStart = PictureFade + PictureHold;
+        while (true)
+        {
+            float dt = Time.unscaledDeltaTime;
+            t += dt;
+            if (skip && t < textStart) { t = textStart; skip = false; }
+
+            picture.rectTransform.localScale = Vector3.one * Mathf.Lerp(1f, 1.08f, Mathf.SmoothStep(0f, 1f, t / zoomTime));
+            float inA = Mathf.Clamp01(t / PictureFade);
+            picture.color = new Color(1, 1, 1, inA);
+
+            if (t < textStart) SetDarken(1f - inA);
+            else
+            {
+                float k = Mathf.Clamp01((t - textStart) / TextFade);
+                SetDarken(Mathf.Lerp(0f, TextDarken, k));
+                SetContent(k);
+            }
+            if (t >= zoomTime) break;
+            yield return null;
+        }
+        reveal = null;
+    }
 }
