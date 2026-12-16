@@ -93,10 +93,8 @@ public class TipCard : MonoBehaviour
         dim.color = new Color(0.02f, 0.015f, 0.01f, 0.55f);
         dim.raycastTarget = true;   // nothing underneath can be clicked while the tip is up
 
-        var glow = Skin.Img("Glow", transform, Skin.SoftCircle);
-        Skin.Place(glow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 10), new Vector2(1400, 640));
-        glow.color = new Color(0.02f, 0.015f, 0.01f, 0.92f);
-        glow.raycastTarget = false;
+        var box = Skin.Box("Box", transform);   // solid panel: the tip never mixes with the page behind it
+        Skin.Place(box.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -20), new Vector2(1100, 500));
 
         var label = Skin.Label("Label", transform, font, 22, ShelterSkin.Amber, TextAnchor.MiddleCenter);
         Skin.Place(label.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 175), new Vector2(600, 30));

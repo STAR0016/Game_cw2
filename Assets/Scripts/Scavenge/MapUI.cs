@@ -112,7 +112,7 @@ namespace CW2.Scavenge
 
             Tips.Show("map", "Choosing where to go",
                 "Click a place on the map to see what's there, how dangerous it is and how much daylight you'll have, then press SET OUT. "
-              + "The far places hold more but give you less time. Changed your mind? Stay in the shelter.", bodyFont);
+              + "The far places hold more but give you less time. Changed your mind? Use Back to the shelter, top left.", bodyFont);
         }
 
         void Update()
@@ -401,13 +401,16 @@ namespace CW2.Scavenge
         void BuildBackButton()
         {
             if (!Application.CanStreamedLevelBeLoaded(ShelterScene)) return;
-            var back = Txt(frame, "BackToShelter", handFont, 34, PaperInk, TextAnchor.UpperLeft, "<  Stay in the shelter");
-            Place(back.rectTransform, new Vector2(0, 1), new Vector2(50, -160), new Vector2(420, 48), new Vector2(0, 1));
-            back.raycastTarget = true;
-            Halo(back.gameObject, 1.5f);
-            var b = back.gameObject.AddComponent<Button>();
-            b.targetGraphic = back;
-            var c = b.colors; c.highlightedColor = new Color(0.6f, 0.15f, 0.1f); b.colors = c;
+            // a dark tab like SET OUT, so it reads as a button and not as part of the map
+            var box = Img(frame, "BackToShelter", white, new Color(0.18f, 0.16f, 0.14f, 1f));
+            Place(box.rectTransform, new Vector2(0, 1), new Vector2(50, -168), new Vector2(440, 72), new Vector2(0, 1));
+            var o = box.gameObject.AddComponent<Outline>();
+            o.effectColor = Warm * 0.8f; o.effectDistance = new Vector2(2, -2);
+            var back = Txt(box.rectTransform, "Label", titleFont, 44, Ink, TextAnchor.MiddleCenter, "<  BACK TO THE SHELTER");
+            Stretch(back.rectTransform);
+            var b = box.gameObject.AddComponent<Button>();
+            b.targetGraphic = box;
+            var c = b.colors; c.highlightedColor = new Color(1.6f, 1.5f, 1.35f, 1f); b.colors = c;
             b.onClick.AddListener(() => { Click(); SceneManager.LoadScene(ShelterScene); });
         }
 

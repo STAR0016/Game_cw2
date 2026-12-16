@@ -225,7 +225,11 @@ public class ShelterSkin : MonoBehaviour
 
     // ------------------------------------------------------------------ tutorial
 
-    // Day 1, after the day card: the goal in the middle, and a short note next to everything on screen.
+    // Day 1, after the day card. Step 0 is the goal in the middle; then the screen is explained a corner at a time:
+    // day + supplies, the two groups, the two ways to get food, and ending the day.
+    int introStep, introFrame;
+    RectTransform introStepRoot;
+
     public void ShowIntro()
     {
         if (mgr.GameOver || Tips.Seen("intro")) return;
@@ -251,47 +255,113 @@ public class ShelterSkin : MonoBehaviour
         block.color = new Color(0, 0, 0, 0);
         block.raycastTarget = true;    // the screen is only a picture while the intro is up
 
-        Note(root, "Day and temperature", "Ten days to get through. It gets colder every day, and the cold makes people ill.",
-             new Vector2(0, 1), new Vector2(0, 1), new Vector2(360, -122), 620, TextAnchor.UpperLeft);
-        Note(root, "Supplies", "One food feeds one person for a night. Medicine treats a cough; a medical kit cures a fever that won't break.",
-             new Vector2(1, 1), new Vector2(1, 1), new Vector2(-56, -96), 720, TextAnchor.UpperRight);
-        Note(root, "Family", "Your wife, your son, both your parents and hers, and two cousins. Click to see how they're doing.",
-             new Vector2(0.23f, 0.205f), new Vector2(0, 0), new Vector2(0, 34), 560, TextAnchor.LowerLeft);
-        Note(root, "Outsiders", "The strangers you let in. Click them too, or click the people in the picture.",
-             new Vector2(0.70f, 0.205f), new Vector2(0, 0), new Vector2(0, 34), 520, TextAnchor.LowerLeft);
-        Note(root, "Go scavenging", "Go out yourself: pick a place on the map and search it before dark. Once a day.",
-             new Vector2(0, 0), new Vector2(0, 0), new Vector2(56, 118), 460, TextAnchor.LowerLeft);
-        Note(root, "Send a team", "Send one or two people out on their own. They come back a day or two later.",
-             new Vector2(0, 0), new Vector2(0, 0), new Vector2(560, 118), 470, TextAnchor.LowerLeft);
-        Note(root, "End the day", "Decide who eats and who gets medicine tonight, then sleep. Every night brings something.",
-             new Vector2(1, 0), new Vector2(1, 0), new Vector2(-56, 118), 520, TextAnchor.LowerRight);
-
-        var glow = Skin.Img("Glow", root, Skin.SoftCircle);
-        Skin.Place(glow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(1300, 560));
-        glow.color = new Color(0.02f, 0.015f, 0.01f, 0.9f);
-        glow.raycastTarget = false;
-        var title = Skin.Label("Title", root, font, 54, Amber, TextAnchor.MiddleCenter);
-        Skin.Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 200), new Vector2(1000, 70));
-        title.text = "Ten days";
-        var body = Skin.Label("Body", root, font, 29, Cream, TextAnchor.UpperCenter);
-        body.horizontalOverflow = HorizontalWrapMode.Wrap;
-        body.lineSpacing = 1.2f;
-        Skin.Place(body.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1), new Vector2(0, 150), new Vector2(980, 230));
-        body.text = "The storm will last ten days. Keep both groups alive, fed and on your side: on the last day, "
-                  + "how your family and the outsiders feel about you decides how this ends.\n\nFood won't last. Go out yourself, or send someone.";
-        var skip = SkinButton.Create(root, font, "Skip all tips", 26, () => CloseIntro(true), Dim);
-        Skin.Place(skip.Rect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-210, -150), new Vector2(10, 40));
-        var ok = SkinButton.Create(root, font, "Got it  →", 34, () => CloseIntro(false), Amber);
-        Skin.Place(ok.Rect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(210, -150), new Vector2(10, 50));
+        introStep = 0;
+        introFrame = Time.frameCount;   // the key that closed the day card must not also skip this
+        ShowIntroStep();
     }
 
-    void Note(Transform parent, string head, string text, Vector2 anchor, Vector2 pivot, Vector2 pos, float width, TextAnchor align)
+    const int IntroSteps = 4;
+
+    void ShowIntroStep()
     {
-        var t = Skin.Label("Note_" + head, parent, font, 23, Cream, align);
+        if (introStepRoot != null) Destroy(introStepRoot.gameObject);
+        introStepRoot = Skin.Rect("Step" + introStep, introRoot.transform);
+        Skin.Stretch(introStepRoot);
+        var root = introStepRoot;
+
+        if (introStep == 0)
+        {
+            var box = Skin.Box("Box", root);
+            Skin.Place(box.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(1160, 500));
+            var title = Skin.Label("Title", root, font, 54, Amber, TextAnchor.MiddleCenter);
+            Skin.Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 200), new Vector2(1000, 70));
+            title.text = "Ten days";
+            var body = Skin.Label("Body", root, font, 29, Cream, TextAnchor.UpperCenter);
+            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            body.lineSpacing = 1.2f;
+            Skin.Place(body.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1), new Vector2(0, 150), new Vector2(980, 230));
+            body.text = "The storm will last ten days. Keep both groups alive, fed and on your side: on the last day, "
+                      + "how your family and the outsiders feel about you decides how this ends.\n\nFood won't last. Go out yourself, or send someone.";
+            IntroButtons(root, new Vector2(0, -150), "Got it  →");
+            return;
+        }
+
+        switch (introStep)
+        {
+            case 1:
+                Note(root, "Day and temperature", "Ten days to get through. It gets colder every day, and the cold makes people ill.",
+                     new Vector2(0, 1), new Vector2(0, 1), new Vector2(330, -40), 600);
+                Note(root, "Supplies", "One food feeds one person for a night. Medicine treats a cough; a medical kit cures a fever that won't break.",
+                     new Vector2(1, 1), new Vector2(1, 1), new Vector2(-40, -90), 640);
+                break;
+            case 2:
+                Note(root, "Family", "Your wife, your son, both your parents and hers, and two cousins. Click to see how they're doing.",
+                     new Vector2(0.23f, 0.205f), new Vector2(0, 0), new Vector2(-20, 70), 560);
+                Note(root, "Outsiders", "The strangers you let in. Click them too, or click the people in the picture.",
+                     new Vector2(0.70f, 0.205f), new Vector2(0, 0), new Vector2(-20, 70), 520);
+                break;
+            case 3:
+                Note(root, "Go scavenging", "Go out yourself: pick a place on the map and search it before dark. Once a day.",
+                     new Vector2(0, 0), new Vector2(0, 0), new Vector2(36, 120), 320);
+                Note(root, "Send a team", "Send one or two people out on their own. They come back a day or two later.",
+                     new Vector2(0, 0), new Vector2(0, 0), new Vector2(380, 120), 480);
+                break;
+            case 4:
+                Note(root, "End the day", "Decide who eats and who gets medicine tonight, then sleep. Every night brings something.",
+                     new Vector2(1, 0), new Vector2(1, 0), new Vector2(-36, 120), 540);
+                break;
+        }
+
+        // small control bar in the middle of the screen
+        var bar = Skin.Box("Bar", root);
+        Skin.Place(bar.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 0), new Vector2(620, 110));
+        var count = Skin.Label("Count", root, font, 22, Dim, TextAnchor.MiddleCenter);
+        Skin.Place(count.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 0), new Vector2(120, 40));
+        count.text = introStep + " / " + IntroSteps;
+        IntroButtons(root, new Vector2(0, 0), introStep < IntroSteps ? "Next  →" : "Got it  →");
+    }
+
+    void IntroButtons(Transform root, Vector2 at, string okText)
+    {
+        var skip = SkinButton.Create(root, font, "Skip all tips", 26, () => CloseIntro(true), Dim);
+        Skin.Place(skip.Rect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), at + new Vector2(-190, 0), new Vector2(10, 40));
+        var ok = SkinButton.Create(root, font, okText, 34, NextIntroStep, Amber);
+        Skin.Place(ok.Rect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), at + new Vector2(190, 0), new Vector2(10, 50));
+    }
+
+    void NextIntroStep()
+    {
+        if (!introOpen) return;
+        introStep++;
+        if (introStep > IntroSteps) CloseIntro(false);
+        else ShowIntroStep();
+    }
+
+    // A short note in a dark box next to the thing it explains. The box grows with the text.
+    void Note(Transform parent, string head, string text, Vector2 anchor, Vector2 pivot, Vector2 pos, float width)
+    {
+        var box = Skin.Box("Note_" + head, parent);
+        Skin.Place(box.rectTransform, anchor, pivot, pos, new Vector2(width, 100));
+        var layout = box.gameObject.AddComponent<VerticalLayoutGroup>();
+        layout.padding = new RectOffset(22, 22, 16, 18);
+        layout.childControlWidth = true; layout.childControlHeight = true;
+        layout.childForceExpandWidth = true; layout.childForceExpandHeight = false;
+        var fit = box.gameObject.AddComponent<ContentSizeFitter>();
+        fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        var t = Skin.Label("Text", box.transform, font, 25, Cream, TextAnchor.UpperLeft);
         t.horizontalOverflow = HorizontalWrapMode.Wrap;
-        t.lineSpacing = 1.1f;
+        t.lineSpacing = 1.15f;
         t.text = "<color=#EEB46E>" + head + "</color>\n" + text;
-        Skin.Place(t.rectTransform, anchor, pivot, pos, new Vector2(width, 110));
+    }
+
+    static bool ConfirmPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        var kb = UnityEngine.InputSystem.Keyboard.current;
+        return kb != null && (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame);
+#else
+        return Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space);
+#endif
     }
 
     void CloseIntro(bool skipAll)
@@ -306,6 +376,7 @@ public class ShelterSkin : MonoBehaviour
     // Tips that depend on the state of things: checked twice a second while the main screen is idle.
     void Update()
     {
+        if (introOpen && Time.frameCount > introFrame && ConfirmPressed()) { NextIntroStep(); return; }
         if (Tips.Skipped || mgr == null || mgr.GameOver || GameState.Family == null) return;
         tipPoll -= Time.unscaledDeltaTime;
         if (tipPoll > 0f) return;
@@ -414,6 +485,18 @@ public static class Skin
         var rt = Rect(name, parent);
         var img = rt.gameObject.AddComponent<Image>();
         img.sprite = s;
+        return img;
+    }
+
+    // A dark panel with a thin warm edge: keeps text readable whatever is behind it.
+    public static Image Box(string name, Transform parent)
+    {
+        var img = Img(name, parent, null);
+        img.color = new Color(0.035f, 0.028f, 0.022f, 0.94f);
+        img.raycastTarget = false;
+        var edge = img.gameObject.AddComponent<Outline>();
+        edge.effectColor = new Color(0.62f, 0.45f, 0.28f, 0.55f);
+        edge.effectDistance = new Vector2(1.5f, -1.5f);
         return img;
     }
 
