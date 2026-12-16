@@ -9,7 +9,6 @@
 ---
 # MUSIC
 "Of Stone (Strings Loop)" by Trevor Lentz (CC BY 4.0)
-"Whispering Dewdrops" by HOYO-MiX
 
 # SOUND
 Footsteps by congusbongus, from sounds by swuing (CC BY 3.0)
@@ -19,7 +18,5 @@ Wind ambience from OpenGameArt.org (CC0)
 # ICONS
 game-icons.net: Delapouite, Lorc, Caro-asercion, Rihlsul (CC BY 3.0)
 
-# FONTS
-Special Elite (Apache 2.0), Cinzel and Crimson Text (SIL OFL)
 ---
 . Made with Unity.  Thank you for playing.

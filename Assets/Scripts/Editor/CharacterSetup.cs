@@ -18,7 +18,7 @@ namespace CW2.Scavenge.EditorTools
     public static class CharacterSetup
     {
         public const string Dir = "Assets/Art/Character";
-        /// <summary>The look: the Meshy survivor (rigged, no animation).</summary>
+        /// <summary>The look: the survivor model (rigged, no animation).</summary>
         public const string Skin = Dir + "/Player_Skin.fbx";
         /// <summary>Mixamo idle (on the old Alex model); it also defines the avatar every Mixamo clip uses.</summary>
         public const string IdleFile = Dir + "/Anim_Idle.fbx";
