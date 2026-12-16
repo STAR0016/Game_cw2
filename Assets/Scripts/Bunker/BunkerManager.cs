@@ -108,14 +108,20 @@ public class BunkerManager : MonoBehaviour
         ui.Refresh();
     }
 
+    // Ordinary medicine cures ordinary illness; severe cases need a medical kit (first aid kit / IV drip).
     public void TreatSick(int group)
     {
         var g = GameState.Group(group);
+        g.ClampIll();
         int n = Mathf.Min(g.sick, GameState.Medicine);
-        if (n <= 0) return;
+        int k = Mathf.Min(g.severe, GameState.MedicalKits);
+        if (n + k <= 0) return;
         GameState.Medicine -= n;
         g.sick -= n;
-        g.satisfaction = Mathf.Clamp(g.satisfaction + 3f * n, 0f, 100f);
+        GameState.MedicalKits -= k;
+        g.severe -= k;
+        g.ClampIll();
+        g.satisfaction = Mathf.Clamp(g.satisfaction + 3f * n + 5f * k, 0f, 100f);
         ui.Refresh();
     }
 
@@ -226,19 +232,41 @@ public class BunkerManager : MonoBehaviour
             var g = GameState.Group(i);
             if (g.headcount <= 0) continue;
 
-            int existing = g.sick;
-            for (int k = 0; k < existing; k++)
-                if (Random.value < GameConfig.WorsenChance) Kill(g, "illness", true);
+            g.ClampIll();
 
-            if (g.headcount > 0 && g.fullness < 60f && g.sick < g.headcount &&
+            // Severe cases can die in the night.
+            int severeNow = g.severe;
+            for (int k = 0; k < severeNow; k++)
+                if (Random.value < GameConfig.SevereDeathChance) Kill(g, "illness", 2);
+
+            // Ordinary cases left untreated for too long turn severe: pills won't help any more.
+            int worsened = 0;
+            for (int k = g.sickAges.Count - 1; k >= 0; k--)
+            {
+                g.sickAges[k]++;
+                if (g.sickAges[k] >= GameConfig.WorsenAfterNights)
+                {
+                    g.sickAges.RemoveAt(k);
+                    g.sick--;
+                    g.severe++;
+                    worsened++;
+                }
+            }
+            if (worsened > 0)
+                report.Add((worsened == 1 ? "One of the " : worsened + " of the ") + g.name.ToLower()
+                           + " got worse. The fever won't break and ordinary pills won't touch it now. Only a first aid kit or an IV drip can help.");
+
+            if (g.headcount > 0 && g.fullness < 60f && g.Ill < g.headcount &&
                 Random.value < (100f - g.fullness) / 100f * GameConfig.SickChanceScale)
             {
                 g.sick++;
-                report.Add("Someone among the " + g.name.ToLower() + " has started coughing badly.");
+                g.sickAges.Add(0);
+                report.Add("Someone among the " + g.name.ToLower() + " has started coughing badly. Treat them within "
+                           + GameConfig.WorsenAfterNights + " days or it will get worse.");
             }
 
             if (g.headcount > 0 && g.fullness <= 0f && Random.value < GameConfig.StarveDeathChance)
-                Kill(g, "starvation", false);
+                Kill(g, "starvation", 0);
         }
 
         // 4. Low-satisfaction streaks
@@ -257,11 +285,13 @@ public class BunkerManager : MonoBehaviour
         }
     }
 
-    void Kill(GroupData g, string cause, bool wasSick)
+    // illness: 0 = was healthy, 1 = ordinary sick, 2 = severe
+    void Kill(GroupData g, string cause, int illness)
     {
         g.headcount = Mathf.Max(0, g.headcount - 1);
-        if (wasSick) g.sick = Mathf.Max(0, g.sick - 1);
-        g.sick = Mathf.Min(g.sick, g.headcount);
+        if (illness == 1) g.sick = Mathf.Max(0, g.sick - 1);
+        if (illness == 2) g.severe = Mathf.Max(0, g.severe - 1);
+        g.ClampIll();
         g.satisfaction = Mathf.Clamp(g.satisfaction - 5f, 0f, 100f);
         GameState.Deaths.Add("Day " + GameState.Day + ": one of the " + g.name.ToLower() + " (" + cause + ")");
         report.Add("One of the " + g.name.ToLower() + " died in the night (" + cause + ").");

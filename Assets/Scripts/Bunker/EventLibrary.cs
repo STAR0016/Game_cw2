@@ -31,7 +31,7 @@ public static class EventLibrary
     static void Lose(GroupData g, int n)
     {
         g.headcount = Mathf.Max(0, g.headcount - n);
-        g.sick = Mathf.Min(g.sick, g.headcount);
+        g.ClampIll();
     }
 
     // Draw one eligible card, preferring the most specific (highest priority).
@@ -57,6 +57,56 @@ public static class EventLibrary
     static EventOption Opt(string label, string result, Action apply)
     {
         return new EventOption { label = label, result = result, apply = apply };
+    }
+
+    // The group the severe-fever event is about (chosen when the card is drawn).
+    static GroupData feverGroup;
+
+    static void AddSevereFever(bool haveKit)
+    {
+        var card = new EventCard { id = "severe_fever", priority = 2 };
+        card.condition = () =>
+        {
+            if ((GameState.MedicalKits > 0) != haveKit) return false;
+            var f = GameState.Family; var o = GameState.Outsiders;
+            feverGroup = f.severe > 0 && f.headcount > 0 ? f : o.severe > 0 && o.headcount > 0 ? o : null;
+            if (feverGroup == null) return false;
+            card.text = "One of the " + feverGroup.name.ToLower() + " is burning up. Two days of fever, and the pills did nothing. "
+                      + (haveKit ? "In the corner sits the medical kit you carried back through the snow."
+                                 : "Only a first aid kit or an IV drip could help, and you have neither. The clinic or the hospital might.");
+            return true;
+        };
+
+        if (haveKit)
+        {
+            card.options.Add(Opt("Open the medical kit",
+                "You get the strong medicine and the fluids into them, then sit with them through the night. By morning the fever has broken.",
+                () => { GameState.MedicalKits--; feverGroup.severe--; feverGroup.ClampIll(); Sat(feverGroup, 8f); }));
+        }
+
+        var pills = Opt("Try ordinary medicine", "", null);
+        pills.apply = () =>
+        {
+            if (GameState.Medicine <= 0)
+            {
+                pills.result = "You search every shelf. There is nothing left to try.";
+                return;
+            }
+            GameState.Medicine--;
+            if (UnityEngine.Random.value < GameConfig.PillsOnSevereChance)
+            {
+                feverGroup.severe--; feverGroup.ClampIll(); Sat(feverGroup, 4f);
+                pills.result = "You crush the last pills into warm water. Against all odds, the fever breaks before dawn.";
+            }
+            else pills.result = "You crush the pills into warm water. It isn't enough. The fever burns on.";
+        };
+        card.options.Add(pills);
+
+        card.options.Add(Opt(haveKit ? "Save the kit for later" : "Let them fight it",
+            haveKit ? "You leave the kit where it is. Their people watch you put it back, and nobody says a word."
+                    : "You wrap them in every blanket you have and wait. There is nothing else to do.",
+            () => { if (haveKit) Sat(feverGroup, -8f); }));
+        cards.Add(card);
     }
 
     static void Build()
@@ -104,7 +154,7 @@ public static class EventLibrary
         };
         child.options.Add(Opt("Give the medicine to the child",
             "The child's mother takes your hand without a word. Somewhere behind you, a family member exhales through their teeth.",
-            () => { GameState.Medicine--; GameState.Outsiders.sick = Mathf.Max(0, GameState.Outsiders.sick - 1); Sat(outs(), 8f); Sat(fam(), -6f); GameState.SetFlag("treated_outsider_child"); }));
+            () => { GameState.Medicine--; GameState.Outsiders.sick = Mathf.Max(0, GameState.Outsiders.sick - 1); GameState.Outsiders.ClampIll(); Sat(outs(), 8f); Sat(fam(), -6f); GameState.SetFlag("treated_outsider_child"); }));
         child.options.Add(Opt("Keep it for the family",
             "You put the medicine back in the cabinet. The mother doesn't argue. She just sits by her child and doesn't look up.",
             () => { Sat(outs(), -10f); GameState.SetFlag("refused_child_medicine"); }));
@@ -121,6 +171,11 @@ public static class EventLibrary
             "Nobody asks you to explain. The silence is its own question.",
             () => { Lose(outs(), 1); Sat(outs(), -8f); }));
         cards.Add(aftermath);
+
+        // --- Severe illness: the story entry for big medicine (first aid kit / IV drip) ---
+        // Two versions share one id, so only one of them is ever shown: with a kit in stock, or without.
+        AddSevereFever(true);
+        AddSevereFever(false);
 
         // --- Fallback quiet nights (always eligible, lowest priority) ---
         var quiet1 = new EventCard

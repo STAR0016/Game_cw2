@@ -69,15 +69,31 @@ public class GroupCardView : MonoBehaviour
         if (newText && descriptionText != null)
             descriptionText.text = "\"" + DescriptionPool.Get(g, current) + "\"";
 
-        if (sickText != null) sickText.text = g.sick > 0 ? "Sick: " + g.sick : "";
+        if (sickText != null)
+        {
+            string s = "";
+            if (g.sick > 0) s = "Sick: " + g.sick;
+            if (g.severe > 0) s += (s.Length > 0 ? "   " : "") + "<color=#E0523F>Severe: " + g.severe + "</color>";
+            sickText.text = s;
+        }
 
-        int usable = Mathf.Min(g.sick, GameState.Medicine);
+        // Ordinary cases use medicine, severe cases use medical kits (first aid kit / IV drip).
+        int pills = Mathf.Min(g.sick, GameState.Medicine);
+        int kits = Mathf.Min(g.severe, GameState.MedicalKits);
         if (treatButton != null)
         {
-            treatButton.gameObject.SetActive(g.sick > 0);
-            treatButton.interactable = usable > 0;
+            treatButton.gameObject.SetActive(g.Ill > 0);
+            treatButton.interactable = pills + kits > 0;
             var label = treatButton.GetComponentInChildren<TMP_Text>(true);
-            if (label != null) label.text = "Treat the sick (uses " + usable + " medicine)";
+            if (label != null)
+            {
+                string use;
+                if (pills > 0 && kits > 0) use = "uses " + pills + " medicine, " + kits + " kit" + (kits > 1 ? "s" : "");
+                else if (kits > 0) use = "uses " + kits + " medical kit" + (kits > 1 ? "s" : "");
+                else if (pills > 0) use = "uses " + pills + " medicine";
+                else use = g.severe > 0 && g.sick == 0 ? "needs a medical kit" : "no medicine";
+                label.text = "Treat the sick (" + use + ")";
+            }
         }
     }
 

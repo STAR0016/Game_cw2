@@ -25,7 +25,9 @@ public static class GameConfig
 
     // Illness (hidden)
     public const float SickChanceScale = 0.35f;   // chance = (100 - fullness)/100 * this, only if fullness < 60
-    public const float WorsenChance = 0.25f;      // an untreated sick person dies with this chance each night
+    public const int WorsenAfterNights = 2;       // ordinary illness left untreated this many nights becomes severe
+    public const float SevereDeathChance = 0.30f; // a severely ill person dies with this chance each night
+    public const float PillsOnSevereChance = 0.30f; // ordinary medicine tried on a severe case (night event only)
     public const float StarveDeathChance = 0.30f; // when fullness is 0
 
     // Starting values

@@ -11,7 +11,9 @@ public class GroupData
     public float satisfaction = 60f;
     public float prevSatisfaction = 60f;
     public int lowSatDays;          // hidden: consecutive days below the low line
-    public int sick;                // how many are currently ill
+    public int sick;                // ordinary illness: cured by ordinary medicine
+    public int severe;              // severe illness: only big medicine (first aid kit, IV drip) cures it
+    public List<int> sickAges = new List<int>();   // nights each ordinary case has gone untreated (oldest first)
     public Ration ration = Ration.Full;
     public string lastLine = "";    // so the text pool never repeats the same line twice in a row
 
@@ -19,6 +21,18 @@ public class GroupData
     {
         this.name = name;
         this.headcount = headcount;
+    }
+
+    public int Ill { get { return sick + severe; } }
+
+    // Keeps the illness counts valid after anything changes headcount or sick directly (events, deaths).
+    public void ClampIll()
+    {
+        severe = Mathf.Clamp(severe, 0, headcount);
+        sick = Mathf.Clamp(sick, 0, headcount - severe);
+        // treated / removed cases come off the front (the ones closest to getting worse)
+        while (sickAges.Count > sick) sickAges.RemoveAt(0);
+        while (sickAges.Count < sick) sickAges.Add(0);
     }
 }
 

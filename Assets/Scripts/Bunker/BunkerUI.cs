@@ -187,7 +187,7 @@ public class BunkerUI : MonoBehaviour
         {
             var g = GameState.Group(i);
             sb.AppendLine(g.name + ": n=" + g.headcount + " full=" + g.fullness.ToString("F0") + " sat=" + g.satisfaction.ToString("F0") +
-                          " lowDays=" + g.lowSatDays + " sick=" + g.sick + " ration=" + g.ration);
+                          " lowDays=" + g.lowSatDays + " sick=" + g.sick + " severe=" + g.severe + " ration=" + g.ration);
         }
         sb.AppendLine("FavorDays=" + GameState.FavorDays + "  Wave=" + GameState.OutsiderWave);
         sb.Append("Flags: ");
