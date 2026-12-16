@@ -93,12 +93,12 @@ namespace CW2.Scavenge
             mapRect = map.rectTransform;
 
             // Day number and temperature come from the shelter's state (absent when the map is played on its own).
-            string titleText = GameState.Started ? $"DAY {GameState.Day}  \u2014  WHERE TO TONIGHT?" : "WHERE TO TONIGHT?";
+            string titleText = GameState.Started ? $"DAY {GameState.Day}  \u2014  WHERE TO TODAY?" : "WHERE TO TODAY?";
             var title = Txt(frame, "Title", titleFont, 72, PaperInk, TextAnchor.UpperLeft, titleText);
             Place(title.rectTransform, new Vector2(0, 1), new Vector2(46, -26), new Vector2(700, 90), new Vector2(0, 1));
             Halo(title.gameObject, 2);
             string temp = GameState.Started ? $"{DayDisplay.TemperatureOn(GameState.Day)}\u00B0C outside.  " : "";
-            var sub = Txt(frame, "Sub", handFont, 32, PaperInk, TextAnchor.UpperLeft, temp + "The storm gives you until dawn. Pick one place.");
+            var sub = Txt(frame, "Sub", handFont, 32, PaperInk, TextAnchor.UpperLeft, temp + "Be back before dark. Pick one place.");
             Place(sub.rectTransform, new Vector2(0, 1), new Vector2(50, -108), new Vector2(760, 44), new Vector2(0, 1));
             Halo(sub.gameObject, 1.5f);
 

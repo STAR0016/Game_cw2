@@ -22,7 +22,7 @@ public class DayDisplay : MonoBehaviour
     public static string StormLine(int day)
     {
         int left = GameConfig.TotalDays - day;
-        if (day <= 1) return "The blizzard has just begun. The radio says it will last " + GameConfig.TotalDays + " days.";
+        if (day <= 1) return "The radio said the storm would last " + GameConfig.TotalDays + " days. This is the first.";
         if (left <= 0) return "The last day. The wind is finally weakening.";
         if (left == 1) return "One more day. Hold on.";
         return left + " days until the storm passes.";

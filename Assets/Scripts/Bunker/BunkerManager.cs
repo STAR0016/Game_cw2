@@ -60,7 +60,7 @@ public class BunkerManager : MonoBehaviour
         }
         else
         {
-            ApplyRaidResult();
+            if (!ApplyRaidResult()) ui.SetReport("Day " + GameState.Day + ". You stayed in today.");
             ui.Refresh();
         }
         MusicPlayer.Play(music, musicVolume, 2.5f);
@@ -76,16 +76,17 @@ public class BunkerManager : MonoBehaviour
         appliedRaid = null;
         report.Clear();
         gameOver = false;
-        ui.SetReport("Day 1. The blizzard has just begun. Go out and scavenge, then decide tonight's rations.");
+        int people = GameConfig.FamilyStart + GameConfig.OutsiderStart + 1;
+        ui.SetReport("Day 1. " + people + " people under one roof, and food for a few days. Go out and scavenge, then decide tonight's rations.");
         ui.Refresh();
         if (dayBanner) ui.ShowDayBanner(1);
     }
 
     // Turns what came back in the backpack into shelter supplies.
-    void ApplyRaidResult()
+    bool ApplyRaidResult()
     {
         var r = ScavengeGame.LastResult;
-        if (r == null || r == appliedRaid) return;
+        if (r == null || r == appliedRaid) return false;
         appliedRaid = r;
 
         int food = Mathf.RoundToInt(r.totalFullness / GameConfig.FullnessPerRation);
@@ -98,6 +99,7 @@ public class BunkerManager : MonoBehaviour
             : "You were caught out after dark at the " + r.location + " and dropped half of what you carried.";
         ui.SetReport("Day " + GameState.Day + ". " + head + "\nBrought back: " + food + " food, " + medicine + " medicine"
                      + (kits > 0 ? ", " + kits + " medical kit" + (kits > 1 ? "s" : "") : "") + ".");
+        return true;
     }
 
     // ---------------- player actions ----------------
@@ -312,7 +314,7 @@ public class BunkerManager : MonoBehaviour
 
         if (famDead && outDead)
             return Make("wipeout", "Nobody Left", "Bad",
-                "The bunker is silent. The blizzard outside is as indifferent as it was on the first day.");
+                "The house is silent. The blizzard outside is as indifferent as it was on the first day.");
 
         bool fFail = !famDead && fam.lowSatDays >= GameConfig.LowDaysToFail;
         bool oFail = !outDead && outs.lowSatDays >= GameConfig.LowDaysToFail;
@@ -350,7 +352,7 @@ public class BunkerManager : MonoBehaviour
 
         if (!fh && oh)
             return Make("home_gone_cold", "Full House, Cold Hearth", "Mixed",
-                "The outsiders stay, grateful for the shelter. But your family sets their bowls down without looking at you. The bunker is full, and it no longer feels like home.");
+                "The outsiders stay, grateful for the shelter. But your family sets their bowls down without looking at you. The house is full, and it no longer feels like home.");
 
         return Make("good", "Spring", "Good",
             "The snow stops and nobody leaves. Everyone who is still here steps outside together and squints at the grey sky. You made it through the winter.");

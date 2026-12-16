@@ -120,13 +120,13 @@ public static class EventLibrary
         {
             id = "wave2", priority = 3,
             condition = () => GameState.Day >= 5 && GameState.OutsiderWave == 1 && GameState.Family.headcount > 0,
-            text = "Knocking at the hatch. Four more people, half frozen, ask to come in. The people already inside go quiet and wait to see what you do."
+            text = "Knocking at the door again. Four more people, half frozen, ask to come in. The people already inside go quiet and wait to see what you do."
         };
         wave2.options.Add(Opt("Let them in",
             "Four more cold, hungry people join the shelter. Your family counts the bunks and says nothing. The first outsiders watch how you greet them.",
             () => { var o = outs(); o.headcount += 4; o.fullness = Mathf.Max(0f, o.fullness - 8f); GameState.OutsiderWave = 2; GameState.SetFlag("took_in_wave2"); Sat(fam(), -5f); }));
         wave2.options.Add(Opt("Turn them away",
-            "The hatch stays shut. The knocking fades. Behind you, the outsiders already inside have seen exactly how this door works.",
+            "The door stays shut. The knocking fades. Behind you, the outsiders already inside have seen exactly how this door works.",
             () => { GameState.OutsiderWave = 2; GameState.SetFlag("turned_away_wave2"); Sat(outs(), -12f); }));
         cards.Add(wave2);
 
@@ -134,7 +134,7 @@ public static class EventLibrary
         var theft = new EventCard
         {
             id = "theft", priority = 2,
-            condition = () => GameState.Outsiders.headcount > 0 && GameState.Outsiders.satisfaction < 45f && GameState.Food < 35,
+            condition = () => GameState.Day >= 3 && GameState.Outsiders.headcount > 0 && GameState.Outsiders.satisfaction < 45f && GameState.Food < 35,
             text = "Someone was caught with a tin of food under their coat. It's one of the newcomers. Everyone is looking at you."
         };
         theft.options.Add(Opt("Punish them",
