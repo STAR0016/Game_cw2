@@ -2823,6 +2823,7 @@ MonoBehaviour:
   halfWidth: 0.7
   lootPool:
   - first_aid_kit
+  - iv_drip
   minItems: 1
   maxItems: 2
   emptyChance: 0.05
@@ -2888,6 +2889,7 @@ MonoBehaviour:
   - pills
   - pill_bottle
   - syringe
+  - iv_drip
   minItems: 2
   maxItems: 4
   emptyChance: 0.05

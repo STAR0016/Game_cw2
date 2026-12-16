@@ -3450,6 +3450,7 @@ MonoBehaviour:
   - pill_bottle
   - syringe
   - pills
+  - iv_drip
   minItems: 1
   maxItems: 3
   emptyChance: 0.1

@@ -21,6 +21,7 @@ public class BunkerUI : MonoBehaviour
     [Tooltip("{0} is replaced by the number. Use just {0} if you show an icon next to it.")]
     public string foodFormat = "Food {0}";
     public string medicineFormat = "Medicine {0}";
+    public string medicalKitFormat = "   Kits {0}";
     public TMP_Text reportText;
     public Button endDayButton;
     public Button scavengeButton;
@@ -141,7 +142,8 @@ public class BunkerUI : MonoBehaviour
                                             + "   <size=70%><color=#FFB861>" + DayDisplay.TemperatureOn(GameState.Day) + "\u00B0C</color></size>";
         if (dayDisplay != null) dayDisplay.RefreshCalendar(GameState.Day);
         if (foodText != null) foodText.text = string.Format(foodFormat, GameState.Food);
-        if (medicineText != null) medicineText.text = string.Format(medicineFormat, GameState.Medicine);
+        if (medicineText != null) medicineText.text = string.Format(medicineFormat, GameState.Medicine)
+                                                    + string.Format(medicalKitFormat, GameState.MedicalKits);
 
         for (int i = 0; i < groups.Length && i < 2; i++)
             if (groups[i] != null) groups[i].Refresh(GameState.Group(i));
@@ -180,7 +182,7 @@ public class BunkerUI : MonoBehaviour
         if (debugText == null) return;
         var sb = new StringBuilder();
         sb.AppendLine("DEBUG  (F1 hide, F2 +20 food +1 medicine)");
-        sb.AppendLine("Day " + GameState.Day + "/" + GameConfig.TotalDays + "   Food " + GameState.Food + "  Med " + GameState.Medicine);
+        sb.AppendLine("Day " + GameState.Day + "/" + GameConfig.TotalDays + "   Food " + GameState.Food + "  Med " + GameState.Medicine + "  Kits " + GameState.MedicalKits);
         for (int i = 0; i < 2; i++)
         {
             var g = GameState.Group(i);

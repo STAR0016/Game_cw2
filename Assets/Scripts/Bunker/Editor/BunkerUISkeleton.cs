@@ -48,7 +48,7 @@ public static class BunkerUISkeleton
         ui.dayText = Txt("DayText", root, .02f, .92f, .35f, .99f, "Day 1 / 10", 44, TextAlignmentOptions.Left, Color.white);
         var res = new Color(.9f, .85f, .6f);
         ui.foodText = Txt("FoodText", root, .62f, .93f, .75f, .99f, "Food", 32, TextAlignmentOptions.Right, res);
-        ui.medicineText = Txt("MedicineText", root, .87f, .93f, .99f, .99f, "Medicine", 32, TextAlignmentOptions.Right, res);
+        ui.medicineText = Txt("MedicineText", root, .75f, .93f, .99f, .99f, "Medicine", 32, TextAlignmentOptions.Right, res);
         ui.reportText = Txt("ReportText", root, .25f, .82f, .75f, .92f, "", 28, TextAlignmentOptions.Top, new Color(.8f, .8f, .85f));
 
         // ---------- groups: a sprite you click, plus name, count and ration buttons ----------

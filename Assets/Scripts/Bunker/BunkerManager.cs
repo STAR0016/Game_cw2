@@ -65,12 +65,14 @@ public class BunkerManager : MonoBehaviour
 
         int food = Mathf.RoundToInt(r.totalFullness / GameConfig.FullnessPerRation);
         int medicine = r.medicineItems * GameConfig.MedicinePerItem;
-        GameState.AddSupplies(food, medicine);
+        int kits = r.bigMedicineItems;
+        GameState.AddSupplies(food, medicine, kits);
 
         string head = r.escaped
             ? "You made it back from the " + r.location + "."
             : "You were caught out after dark at the " + r.location + " and dropped half of what you carried.";
-        ui.SetReport("Day " + GameState.Day + ". " + head + "\nBrought back: " + food + " food, " + medicine + " medicine.");
+        ui.SetReport("Day " + GameState.Day + ". " + head + "\nBrought back: " + food + " food, " + medicine + " medicine"
+                     + (kits > 0 ? ", " + kits + " medical kit" + (kits > 1 ? "s" : "") : "") + ".");
     }
 
     // ---------------- player actions ----------------

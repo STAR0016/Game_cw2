@@ -486,7 +486,7 @@ namespace CW2.Scavenge
                 Place(none.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-600, 60), new Vector2(1200, 80));
             }
             var sum = Txt(root, "Summary", bodyFont, 34, Ink, TextAnchor.MiddleCenter,
-                $"Food  +{Mathf.RoundToInt(r.totalFullness / GameConfig.FullnessPerRation)} rations          Medicine  +{r.medicineItems * GameConfig.MedicinePerItem}");
+                $"Food  +{Mathf.RoundToInt(r.totalFullness / GameConfig.FullnessPerRation)} rations          Medicine  +{r.medicineItems * GameConfig.MedicinePerItem}          Medical kits  +{r.bigMedicineItems}");
             Place(sum.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-700, -170), new Vector2(1400, 60));
 
             // Back to the shelter, where the loot becomes supplies; falls back to the map if the shelter isn't built in.

@@ -157,6 +157,14 @@ MonoBehaviour:
     height: 1
     maxStack: 1
     icon: {fileID: 21300000, guid: ae36a784ac69de0409a8417120ffc947, type: 3}
+  - id: iv_drip
+    displayName: IV Drip
+    category: 1
+    value: 50
+    width: 1
+    height: 2
+    maxStack: 1
+    icon: {fileID: 21300000, guid: a9994d0471074699a2e15b681335e66c, type: 3}
   - id: syringe
     displayName: Morphine Syringe
     category: 1

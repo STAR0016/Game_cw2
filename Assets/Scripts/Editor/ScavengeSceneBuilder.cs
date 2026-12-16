@@ -140,7 +140,7 @@ namespace CW2.Scavenge.EditorTools
                 C(p, "Instrument Trolley","toolbox",      952f,  1, P("syringe", "bandage"), 1, 2, 0.25f),
                 C(p, "Doctor's Desk",    "desk",          1216f, 1, P("chocolate_bar", "water_bottle", "pills", "biscuits"), 1, 2, 0.20f),
                 C(p, "Filing Cabinet",   "lockers",       1656f, 1, P("bandage"), 1, 1, 0.70f),
-                C(p, "Medicine Fridge",  "fridge",        1824f, 1, P("pill_bottle", "syringe", "pills"), 1, 3, 0.10f),
+                C(p, "Medicine Fridge",  "fridge",        1824f, 1, P("pill_bottle", "syringe", "pills", "iv_drip"), 1, 3, 0.10f),
                 C(p, "First Aid Case",   "toolbox",       1990f, 1, P("first_aid_kit"), 1, 1, 0.15f),
             };
             return BuildScene("Clinic", "BG_Clinic", "Scavenge_Clinic", db, floors, links, containers,
@@ -204,8 +204,8 @@ namespace CW2.Scavenge.EditorTools
                 C(p, "Supply Boxes",      "cardboard_box", 1640f, 1, P("bandage", "pills", "canned_food", "water_jug"), 1, 2, 0.20f),
                 C(p, "Bedside Cabinet",   "desk",          992f,  2, P("pills", "chocolate_bar", "water_bottle", "biscuits", "honey_jar"), 1, 2, 0.30f),
                 C(p, "Ward Locker",       "lockers",       2024f, 2, P("pills", "bandage", "canned_fish"), 1, 2, 0.30f),
-                C(p, "Supply Shelves",    "bookshelf",     900f,  3, P("bandage", "pills", "pill_bottle", "syringe"), 2, 4, 0.05f),
-                C(p, "First Aid Kits",    "toolbox",       1392f, 3, P("first_aid_kit"), 1, 2, 0.05f),
+                C(p, "Supply Shelves",    "bookshelf",     900f,  3, P("bandage", "pills", "pill_bottle", "syringe", "iv_drip"), 2, 4, 0.05f),
+                C(p, "First Aid Kits",    "toolbox",       1392f, 3, P("first_aid_kit", "iv_drip"), 1, 2, 0.05f),
                 C(p, "Medicine Cabinet",  "lockers",       1632f, 3, P("pill_bottle", "syringe"), 1, 2, 0.15f),
             };
             return BuildScene("Hospital", "BG_Hospital", "Scavenge_Hospital", db, floors, links, containers,
@@ -641,6 +641,7 @@ namespace CW2.Scavenge.EditorTools
             Add(db, "bandage",       "Bandage",          ItemCategory.Medicine, 20, 1, 1, 3);
             Add(db, "first_aid_kit", "First Aid Kit",    ItemCategory.Medicine, 50, 2, 1, 1);
             Add(db, "syringe",       "Morphine Syringe", ItemCategory.Medicine, 40, 1, 1, 2);
+            Add(db, "iv_drip",       "IV Drip",          ItemCategory.Medicine, 50, 1, 2, 1);   // big medicine, like the first aid kit
             EditorUtility.SetDirty(db);
             AssetDatabase.SaveAssets();
             return db;

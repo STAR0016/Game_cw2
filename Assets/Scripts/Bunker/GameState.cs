@@ -29,6 +29,7 @@ public static class GameState
 {
     public static int Day = 1;
     public static int Food, Medicine;
+    public static int MedicalKits;       // big medicine (first aid kit, IV drip): reserved for severe illness
     public static bool Started;          // false until the first NewGame(), so returning from scavenging doesn't reset
     public static bool ScavengedToday;   // one trip per day; lives here because the shelter scene reloads
     public static GroupData Family, Outsiders;
@@ -44,6 +45,7 @@ public static class GameState
         Day = 1;
         Food = GameConfig.StartFood;
         Medicine = GameConfig.StartMedicine;
+        MedicalKits = 0;
         Family = new GroupData("Family", GameConfig.FamilyStart) { fullness = 70f, satisfaction = 60f, prevSatisfaction = 60f };
         Outsiders = new GroupData("Outsiders", GameConfig.OutsiderStart) { fullness = 40f, satisfaction = 40f, prevSatisfaction = 40f };
         FavorDays = 0;
@@ -62,9 +64,10 @@ public static class GameState
     public static IEnumerable<string> AllFlags { get { return flags.Keys; } }
 
     // Called when supplies come back to the shelter (scavenging, later dispatch).
-    public static void AddSupplies(int food, int medicine)
+    public static void AddSupplies(int food, int medicine, int medicalKits = 0)
     {
         Food += food;
         Medicine += medicine;
+        MedicalKits += medicalKits;
     }
 }
