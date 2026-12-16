@@ -10,8 +10,9 @@ using UnityEngine.UI;
 // Built entirely at runtime by BunkerUI, so nothing has to be set up in the scene.
 public class DayDisplay : MonoBehaviour
 {
-    // Outside temperature per day (Frostpunk-style pressure: colder towards the middle, easing at the end).
-    static readonly int[] Temperatures = { -18, -22, -27, -31, -35, -38, -40, -36, -29, -21 };
+    // Outside temperature per day: a mild start, the darkest (coldest) days just before the end, slight relief on day 10.
+    // Colder days make illness more likely (hidden, see GameConfig.Cold*).
+    static readonly int[] Temperatures = { -2, -5, -8, -11, -14, -17, -21, -25, -30, -27 };
 
     public static int TemperatureOn(int day)
     {

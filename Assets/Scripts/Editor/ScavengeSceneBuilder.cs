@@ -750,9 +750,10 @@ namespace CW2.Scavenge.EditorTools
 
         static void AddToBuildSettings(string scenePath)
         {
+            // Keep the existing order (the Shelter must stay first: the game starts there); only append new scenes.
             var list = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            list.RemoveAll(s => s.path == scenePath);
-            list.Insert(0, new EditorBuildSettingsScene(scenePath, true));
+            if (list.Exists(s => s.path == scenePath)) return;
+            list.Add(new EditorBuildSettingsScene(scenePath, true));
             EditorBuildSettings.scenes = list.ToArray();
         }
     }

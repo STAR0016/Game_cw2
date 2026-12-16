@@ -30,6 +30,13 @@ public static class GameConfig
     public const float PillsOnSevereChance = 0.30f; // ordinary medicine tried on a severe case (night event only)
     public const float StarveDeathChance = 0.30f; // when fullness is 0
 
+    // Cold (hidden from the player): illness gets more likely as the temperature drops.
+    // cold01 = 0 at ColdFrom degrees and above, 1 at ColdFull degrees and below.
+    // chance per group per night = hungerChance * (1 + cold01) + ColdBaseChance * cold01
+    public const float ColdFrom = -5f;
+    public const float ColdFull = -30f;
+    public const float ColdBaseChance = 0.15f;    // even well-fed people can catch a chill on the coldest nights
+
     // Starting values
     public const int StartFood = 30;   // matches the opening: "a few days at most" for nine people
     public const int StartMedicine = 2;

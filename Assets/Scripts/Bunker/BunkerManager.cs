@@ -260,8 +260,12 @@ public class BunkerManager : MonoBehaviour
                 report.Add((worsened == 1 ? "One of the " : worsened + " of the ") + g.name.ToLower()
                            + " got worse. The fever won't break and ordinary pills won't touch it now. Only a first aid kit or an IV drip can help.");
 
-            if (g.headcount > 0 && g.fullness < 60f && g.Ill < g.headcount &&
-                Random.value < (100f - g.fullness) / 100f * GameConfig.SickChanceScale)
+            // Hunger and cold both make people ill. The cold part is hidden: the player only sees the temperature.
+            float temp = DayDisplay.TemperatureOn(GameState.Day);
+            float cold01 = Mathf.Clamp01((GameConfig.ColdFrom - temp) / (GameConfig.ColdFrom - GameConfig.ColdFull));
+            float hunger = g.fullness < 60f ? (100f - g.fullness) / 100f * GameConfig.SickChanceScale : 0f;
+            float sickChance = hunger * (1f + cold01) + GameConfig.ColdBaseChance * cold01;
+            if (g.headcount > 0 && g.Ill < g.headcount && Random.value < sickChance)
             {
                 g.sick++;
                 g.sickAges.Add(0);
