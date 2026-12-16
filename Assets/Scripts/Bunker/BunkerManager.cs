@@ -17,6 +17,13 @@ public class BunkerManager : MonoBehaviour
     public AudioClip music;
     [Range(0f, 1f)] public float musicVolume = 0.3f;
 
+    [Header("Opening slideshow (pictures: Resources/Opening/Slide1..4)")]
+    public Font openingFont;
+    public AudioClip openingWind;
+    public AudioClip openingKnock;
+    public AudioClip openingTypeTick;
+    static bool openingShown;   // the opening plays once per launch, not again after "play again"
+
     // The last scavenging result that was already turned into supplies (scene reloads must not add it twice).
     static RaidResult appliedRaid;
 
@@ -31,19 +38,37 @@ public class BunkerManager : MonoBehaviour
     {
         ui = GetComponent<BunkerUI>();
         ui.Init(this);
-        MusicPlayer.Play(music, musicVolume, 2.5f);
 
         // The shelter scene is reloaded every time the player comes back from scavenging:
         // only start a new game the first time, otherwise carry on with the saved state.
-        if (!GameState.Started) NewGame();
+        if (!GameState.Started)
+        {
+            if (!openingShown && OpeningPlayer.HasSlides)
+            {
+                openingShown = true;
+                StartGame(false);
+                MusicPlayer.Play(null, 0f, 0.5f);
+                OpeningPlayer.Play(openingFont, openingWind, openingKnock, openingTypeTick, () =>
+                {
+                    MusicPlayer.Play(music, musicVolume, 2.5f);
+                    ui.ShowDayBanner(1);
+                });
+                return;
+            }
+            openingShown = true;
+            NewGame();
+        }
         else
         {
             ApplyRaidResult();
             ui.Refresh();
         }
+        MusicPlayer.Play(music, musicVolume, 2.5f);
     }
 
-    public void NewGame()
+    public void NewGame() { StartGame(true); }
+
+    void StartGame(bool dayBanner)
     {
         GameState.NewGame();
         EventLibrary.Reset();
@@ -53,7 +78,7 @@ public class BunkerManager : MonoBehaviour
         gameOver = false;
         ui.SetReport("Day 1. The blizzard has just begun. Go out and scavenge, then decide tonight's rations.");
         ui.Refresh();
-        ui.ShowDayBanner(1);
+        if (dayBanner) ui.ShowDayBanner(1);
     }
 
     // Turns what came back in the backpack into shelter supplies.
