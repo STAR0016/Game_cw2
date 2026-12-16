@@ -432,6 +432,60 @@ public static class Skin
         rt.anchoredPosition = sa > ba ? Vector2.zero : new Vector2(0, -(rt.sizeDelta.y - box.y) * 0.35f);   // keep faces near the top
     }
 
+    // Frosted backdrop: the shelter picture, blurred and darkened, fully opaque.
+    // Used by the busy pages (night page, dispatch window) so nothing of the main screen shows through.
+    static Texture blurred;
+    static Sprite blurredFrom;
+
+    public static RawImage Backdrop(Transform parent)
+    {
+        var rt = Rect("Backdrop", parent);
+        Stretch(rt);
+        var raw = rt.gameObject.AddComponent<RawImage>();
+        raw.raycastTarget = true;   // blocks clicks to the shelter underneath
+        raw.color = new Color(0.40f, 0.38f, 0.36f, 1f);
+        FillBackdrop(raw);
+        var vignette = Img("Vignette", rt, VerticalShade(150, 190, 0.25f, 0.35f));
+        Stretch(vignette.rectTransform);
+        vignette.raycastTarget = false;
+        return raw;
+    }
+
+    // Called every time a page opens, so a backdrop built before the picture was ready still gets it.
+    public static void FillBackdrop(RawImage raw)
+    {
+        var bgGo = GameObject.Find("Background");
+        var img = bgGo != null ? bgGo.GetComponent<Image>() : null;
+        var s = img != null ? img.sprite : null;
+        if (s == null) { raw.texture = null; raw.color = new Color(0.05f, 0.04f, 0.035f, 1f); return; }
+
+        if (blurred == null || blurredFrom != s)
+        {
+            // shrink the picture step by step on the GPU, then let bilinear filtering stretch it back: a soft blur
+            Texture cur = s.texture;
+            RenderTexture prev = null;
+            int w = s.texture.width, h = s.texture.height;
+            for (int div = 2; div <= 16; div *= 2)
+            {
+                var step = RenderTexture.GetTemporary(Mathf.Max(1, w / div), Mathf.Max(1, h / div), 0);
+                step.filterMode = FilterMode.Bilinear;
+                Graphics.Blit(cur, step);
+                if (prev != null) RenderTexture.ReleaseTemporary(prev);
+                prev = step; cur = step;
+            }
+            var final = new RenderTexture(prev.width, prev.height, 0) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            Graphics.Blit(prev, final);
+            RenderTexture.ReleaseTemporary(prev);
+            if (blurred != null) UnityEngine.Object.Destroy(blurred);
+            blurred = final;
+            blurredFrom = s;
+        }
+        raw.texture = blurred;
+        var tr = s.textureRect;
+        raw.uvRect = new Rect(tr.x / s.texture.width, tr.y / s.texture.height, tr.width / s.texture.width, tr.height / s.texture.height);
+        raw.color = new Color(0.40f, 0.38f, 0.36f, 1f);
+    }
+
     public static Image Overlay(Transform parent, float alpha)
     {
         var o = Img("Darken", parent, null);
@@ -640,6 +694,7 @@ public class NightPage : MonoBehaviour
 
     Text title, ledger, hint;
     SkinButton backBtn, sleepBtn;
+    RawImage backdrop;
     readonly Column[] cols = new Column[2];
 
     class Column
@@ -666,7 +721,7 @@ public class NightPage : MonoBehaviour
 
     void Build()
     {
-        Skin.Overlay(transform, 0.82f);
+        backdrop = Skin.Backdrop(transform);
         title = Skin.Label("Title", transform, font, 46, ShelterSkin.Cream, TextAnchor.UpperCenter);
         Skin.Place(title.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -60), new Vector2(1200, 60));
         var sub = Skin.Label("Subtitle", transform, font, 26, ShelterSkin.Dim, TextAnchor.UpperCenter);
@@ -734,6 +789,7 @@ public class NightPage : MonoBehaviour
     {
         foreach (var c in cols) { c.ration = -1; c.pills = 0; c.kits = 0; }
         for (int i = 0; i < 2; i++) if (GameState.Group(i).headcount <= 0) cols[i].ration = 0;
+        Skin.FillBackdrop(backdrop);
         gameObject.SetActive(true);
         transform.SetAsLastSibling();
         Refresh();

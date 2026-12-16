@@ -19,6 +19,7 @@ public class DispatchPanel : MonoBehaviour
     readonly List<SkinButton> siteButtons = new List<SkinButton>();
     Text summary;
     SkinButton sendButton;
+    RawImage backdrop;
 
     int group = 1, count = 1, site = -1;
 
@@ -40,7 +41,7 @@ public class DispatchPanel : MonoBehaviour
         var rt = Skin.Rect("DispatchPanel", parent);
         Skin.Stretch(rt);
         root = rt.gameObject;
-        Skin.Overlay(rt, 0.84f);
+        backdrop = Skin.Backdrop(rt);
 
         var title = Skin.Label("Title", rt, font, 46, ShelterSkin.Cream, TextAnchor.UpperCenter);
         Skin.Place(title.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -56), new Vector2(1200, 60));
@@ -114,6 +115,7 @@ public class DispatchPanel : MonoBehaviour
         group = Expedition.MaxSendable(1) > 0 ? 1 : 0;
         count = 1;
         site = -1;
+        Skin.FillBackdrop(backdrop);
         root.transform.SetAsLastSibling();
         root.SetActive(true);
         Refresh();
