@@ -27,6 +27,10 @@ public class ShelterSkin : MonoBehaviour
     SkinButton scavengeBtn, dispatchBtn, endDayBtn;
     readonly SkinButton[] groupLabels = new SkinButton[2];
 
+    // F1 debug text (Ember look: plain small text, no panel)
+    Text debugText;
+    public bool DebugOpen { get { return debugText != null && debugText.gameObject.activeSelf; } }
+
     // overlays
     NightPage night;
     EventPage eventPage;
@@ -65,6 +69,11 @@ public class ShelterSkin : MonoBehaviour
         BuildGroups();
         BuildBottom();
 
+        debugText = Skin.Label("Debug", hud, font, 20, ShelterSkin.Dim, TextAnchor.UpperLeft);
+        debugText.horizontalOverflow = HorizontalWrapMode.Wrap;
+        Skin.Place(debugText.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(56, -220), new Vector2(900, 300));
+        debugText.gameObject.SetActive(false);
+
         overlayRoot = Skin.Rect("EmberOverlays", canvas.transform);
         Skin.Stretch(overlayRoot);
         overlayRoot.SetAsLastSibling();
@@ -86,6 +95,7 @@ public class ShelterSkin : MonoBehaviour
         Action<Component> off = c => { if (c != null) c.gameObject.SetActive(false); };
         off(ui.dayText); off(ui.foodText); off(ui.medicineText); off(ui.reportText);
         off(ui.endDayButton); off(ui.scavengeButton);
+        if (ui.debugPanel != null) ui.debugPanel.SetActive(false);
         foreach (var g in ui.groups)
         {
             if (g == null) continue;
@@ -157,6 +167,9 @@ public class ShelterSkin : MonoBehaviour
     // ------------------------------------------------------------------ refresh
 
     public void SetReport(string s) { if (reportText != null) reportText.text = s; }
+
+    public void ToggleDebug() { if (debugText != null) debugText.gameObject.SetActive(!debugText.gameObject.activeSelf); }
+    public void SetDebug(string s) { if (debugText != null) debugText.text = s; }
 
     public void Refresh()
     {

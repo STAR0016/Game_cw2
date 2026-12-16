@@ -39,6 +39,10 @@ public class DayDisplay : MonoBehaviour
     // banner
     CanvasGroup bannerGroup;
     TMP_Text bannerDay, bannerTemp, bannerLine;
+    // Ember look (used when a typewriter font is passed in): legacy text + a big thermometer
+    Font emberFont;
+    Text eDay, eTemp, eLine;
+    Thermometer eThermo;
     Coroutine running;
 
     // calendar
@@ -52,9 +56,10 @@ public class DayDisplay : MonoBehaviour
 
     public bool IsShowing { get { return running != null; } }
 
-    public void Init(Canvas targetCanvas, TMP_Text dayText, AudioClip wind, AudioClip stamp)
+    public void Init(Canvas targetCanvas, TMP_Text dayText, AudioClip wind, AudioClip stamp, Font ember = null)
     {
         canvas = targetCanvas;
+        emberFont = ember;
         font = dayText != null ? dayText.font : TMP_Settings.defaultFontAsset;
         windClip = wind;
         stampClip = stamp;
@@ -129,6 +134,24 @@ public class DayDisplay : MonoBehaviour
         bg.raycastTarget = true;                 // swallows clicks while the card is up
         bannerGroup = root.gameObject.AddComponent<CanvasGroup>();
 
+        if (emberFont != null)
+        {
+            bg.color = new Color(0.03f, 0.025f, 0.02f, 1f);
+            eDay = Skin.Label("DayNumber", root, emberFont, 130, ShelterSkin.Cream, TextAnchor.MiddleCenter);
+            Skin.Place(eDay.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 90), new Vector2(1400, 170));
+            eThermo = Thermometer.Create(root, Vector2.zero);
+            Skin.Place((RectTransform)eThermo.transform, new Vector2(0.5f, 0.5f), new Vector2(1, 0.5f), new Vector2(-104, -42), new Vector2(28, 64));
+            eThermo.transform.localScale = Vector3.one * 1.25f;
+            eTemp = Skin.Label("Temperature", root, emberFont, 46, ShelterSkin.Cream, TextAnchor.MiddleLeft);
+            Skin.Place(eTemp.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 0.5f), new Vector2(-84, -42), new Vector2(600, 60));
+            eLine = Skin.Label("StormLine", root, emberFont, 32, ShelterSkin.Dim, TextAnchor.MiddleCenter);
+            eLine.fontStyle = FontStyle.Italic;
+            Skin.Place(eLine.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -140), new Vector2(1600, 50));
+            root.SetAsLastSibling();
+            root.gameObject.SetActive(false);
+            return;
+        }
+
         bannerDay = BigText(root, "DayNumber", "DAY 1", 150, Pale, new Vector2(0, 60));
         bannerDay.characterSpacing = 18f;
         bannerTemp = BigText(root, "Temperature", "", 44, Warm, new Vector2(0, -60));
@@ -143,9 +166,22 @@ public class DayDisplay : MonoBehaviour
     {
         if (bannerGroup == null) { if (onDone != null) onDone(); return; }
         if (running != null) StopCoroutine(running);
-        bannerDay.text = "DAY " + day;
-        bannerTemp.text = TemperatureOn(day) + "°C outside";
-        bannerLine.text = StormLine(day);
+        if (eDay != null)
+        {
+            int temp = TemperatureOn(day);
+            float cold = Thermometer.Cold01(temp);
+            eDay.text = "Day " + day;
+            eTemp.text = temp + "\u00B0C outside";
+            eTemp.color = Color.Lerp(ShelterSkin.Cream, ShelterSkin.Ice, cold);
+            eThermo.Set(cold);
+            eLine.text = StormLine(day);
+        }
+        else
+        {
+            bannerDay.text = "DAY " + day;
+            bannerTemp.text = TemperatureOn(day) + "°C outside";
+            bannerLine.text = StormLine(day);
+        }
         running = StartCoroutine(Run(onDone));
     }
 
@@ -171,7 +207,8 @@ public class DayDisplay : MonoBehaviour
                 if (stampClip != null) audioSource.PlayOneShot(stampClip, 0.5f);
             }
             // the day number settles in slightly as it appears
-            bannerDay.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.08f, 1f, Mathf.Clamp01(t / (FadeIn + 0.4f)));
+            var dayRect = eDay != null ? eDay.rectTransform : bannerDay.rectTransform;
+            dayRect.localScale = Vector3.one * Mathf.Lerp(1.08f, 1f, Mathf.Clamp01(t / (FadeIn + 0.4f)));
             yield return null;
         }
 

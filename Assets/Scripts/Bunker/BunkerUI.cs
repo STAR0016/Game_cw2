@@ -73,7 +73,7 @@ public class BunkerUI : MonoBehaviour
         {
             canvas = canvas.rootCanvas;
             dayDisplay = gameObject.AddComponent<DayDisplay>();
-            dayDisplay.Init(canvas, dayText, dayWindClip, dayStampClip);
+            dayDisplay.Init(canvas, dayText, dayWindClip, dayStampClip, m.openingFont);
             BuildDispatch(canvas);
 
             if (m.openingFont != null)
@@ -110,9 +110,8 @@ public class BunkerUI : MonoBehaviour
         rt.anchorMax = new Vector2(src.anchorMax.x + 0.01f + w, src.anchorMax.y);
         dispatchLabel = dispatchButton.GetComponentInChildren<TMP_Text>(true);
 
-        var font = dispatchLabel != null ? dispatchLabel.font : null;
         dispatchPanel = gameObject.AddComponent<DispatchPanel>();
-        dispatchPanel.Init(canvas, font, groups, Refresh);
+        dispatchPanel.Init(canvas, Manager.openingFont, groups, Refresh);
         dispatchButton.onClick.AddListener(() => { if (card != null) card.Hide(); dispatchPanel.Open(); });
     }
 
@@ -171,12 +170,13 @@ public class BunkerUI : MonoBehaviour
     void Update()
     {
         if (Manager == null) return;
-        if (F1Pressed() && debugPanel != null)
+        if (F1Pressed())
         {
-            debugPanel.SetActive(!debugPanel.activeSelf);
+            if (skin != null) skin.ToggleDebug();
+            else if (debugPanel != null) debugPanel.SetActive(!debugPanel.activeSelf);
             Refresh();
         }
-        if (F2Pressed() && debugPanel != null && debugPanel.activeSelf) Manager.DebugAddFood();
+        if (F2Pressed() && DebugVisible) Manager.DebugAddFood();
     }
 
     // ====================== called by BunkerManager ======================
@@ -206,7 +206,7 @@ public class BunkerUI : MonoBehaviour
         RefreshDispatch();
 
         if (card != null && card.IsOpen) card.Refresh(false);
-        if (debugPanel != null && debugPanel.activeSelf) RefreshDebug();
+        if (DebugVisible) RefreshDebug();
         if (skin != null) skin.Refresh();
     }
 
@@ -236,9 +236,11 @@ public class BunkerUI : MonoBehaviour
 
     // ====================== debug ======================
 
+    bool DebugVisible { get { return skin != null ? skin.DebugOpen : debugPanel != null && debugPanel.activeSelf; } }
+
     void RefreshDebug()
     {
-        if (debugText == null) return;
+        if (debugText == null && skin == null) return;
         var sb = new StringBuilder();
         sb.AppendLine("DEBUG  (F1 hide, F2 +20 food +1 medicine while open)");
         sb.AppendLine("Day " + GameState.Day + "/" + GameConfig.TotalDays + "   Food " + GameState.Food + "  Med " + GameState.Medicine + "  Kits " + GameState.MedicalKits);
@@ -251,6 +253,7 @@ public class BunkerUI : MonoBehaviour
         sb.AppendLine("FavorDays=" + GameState.FavorDays + "  Wave=" + GameState.OutsiderWave);
         sb.Append("Flags: ");
         foreach (var f in GameState.AllFlags) sb.Append(f + "(" + GameState.FlagAge(f) + "d) ");
-        debugText.text = sb.ToString();
+        if (skin != null) skin.SetDebug(sb.ToString());
+        else debugText.text = sb.ToString();
     }
 }
