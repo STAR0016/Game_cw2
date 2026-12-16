@@ -13,7 +13,7 @@ public class GroupView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
 
     [Header("The sprite that represents the group")]
     public Image portrait;
-    [Tooltip("Optional art per state: 0 = normal, 1 = hungry, 2 = angry. Missing states fall back to a colour tint.")]
+    [Tooltip("Optional art per trust state: 0 = normal, 1 = trusting, 2 = angry. Missing states fall back to a colour tint.")]
     public Sprite[] stateSprites = new Sprite[3];
 
     [Header("Hover / click")]
@@ -100,11 +100,11 @@ public class GroupView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
         return g.headcount > 0 && (g.fullness < GameConfig.WarnFullness || g.satisfaction < GameConfig.WarnSatisfaction);
     }
 
-    // 0 = normal, 1 = hungry, 2 = angry
+    // Portrait state is driven by trust (satisfaction) only: 0 = normal, 1 = trusting, 2 = angry
     public static int StateOf(GroupData g)
     {
-        if (g.satisfaction < GameConfig.LowSat) return 2;
-        if (g.fullness < GameConfig.WarnFullness) return 1;
+        if (g.satisfaction < GameConfig.AngryBelow) return 2;
+        if (g.satisfaction >= GameConfig.TrustingFrom) return 1;
         return 0;
     }
 
@@ -123,7 +123,7 @@ public class GroupView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
         else
         {
             if (baseSprite != null) img.sprite = baseSprite;
-            img.color = state == 1 ? new Color(1f, .85f, .60f) : state == 2 ? new Color(1f, .55f, .55f) : Color.white;
+            img.color = state == 1 ? new Color(1f, .95f, .80f) : state == 2 ? new Color(1f, .55f, .55f) : Color.white;
         }
 
         if (g.headcount <= 0) img.color = new Color(.4f, .4f, .4f, .5f);

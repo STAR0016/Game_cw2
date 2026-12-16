@@ -1815,8 +1815,8 @@ MonoBehaviour:
   groupIndex: 0
   portrait: {fileID: 420014823}
   stateSprites:
-  - {fileID: 21300000, guid: de6b6b79d73dd9644bc9652c6d8f28e0, type: 3}
   - {fileID: 21300000, guid: 6cecb1f9fed0a724ba0a288e97579026, type: 3}
+  - {fileID: 21300000, guid: de6b6b79d73dd9644bc9652c6d8f28e0, type: 3}
   - {fileID: 21300000, guid: fb9fddf1bd0018144a8c38eade3e1d23, type: 3}
   hoverHighlight: {fileID: 1319799515}
   hoverScale: 1.05
@@ -3475,8 +3475,8 @@ MonoBehaviour:
   groupIndex: 1
   portrait: {fileID: 851370817}
   stateSprites:
-  - {fileID: 21300000, guid: d9b2ab9a74173e5499bddf1b16dfee31, type: 3}
   - {fileID: 21300000, guid: ae4b052ee8fb92440bd1ecc0d4c7ad77, type: 3}
+  - {fileID: 21300000, guid: d9b2ab9a74173e5499bddf1b16dfee31, type: 3}
   - {fileID: 21300000, guid: f1196ed6300d72e42be65536a225c519, type: 3}
   hoverHighlight: {fileID: 903430311}
   hoverScale: 1.05

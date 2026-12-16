@@ -19,6 +19,10 @@ public static class GameConfig
     public const float WarnFullness = 30f;
     public const float WarnSatisfaction = 40f;
 
+    // Portrait (trust) states: below AngryBelow = angry, from TrustingFrom up = trusting, otherwise normal
+    public const float AngryBelow = 40f;
+    public const float TrustingFrom = 70f;
+
     // Illness (hidden)
     public const float SickChanceScale = 0.35f;   // chance = (100 - fullness)/100 * this, only if fullness < 60
     public const float WorsenChance = 0.25f;      // an untreated sick person dies with this chance each night
