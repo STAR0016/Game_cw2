@@ -20,7 +20,6 @@ public class TitleScreen : MonoBehaviour
     RawImage bg;
     CreditsPanel credits;
     Image cover;          // opaque black on top: fades out on arrival, back in when leaving
-    Coroutine fadeIn;
     bool leaving;
     float t;
 
@@ -66,24 +65,12 @@ public class TitleScreen : MonoBehaviour
             wind = gameObject.AddComponent<AudioSource>();
             wind.clip = windClip; wind.loop = true; wind.volume = 0f; wind.Play();
         }
-        // Opaque from the very first frame, so nothing underneath can flash before the menu is visible.
-        cover = MenuUI.Shade(canvas, 1f);
-        cover.color = Color.black;
-        fadeIn = StartCoroutine(FadeIn());
-    }
-
-    IEnumerator FadeIn()
-    {
-        group.alpha = 1f;
-        for (float k = 0; k < 1.2f; k += Time.unscaledDeltaTime)
-        {
-            float a = k / 1.2f;
-            cover.color = new Color(0, 0, 0, 1f - a);
-            if (wind != null) wind.volume = 0.45f * a;
-            yield return null;
-        }
+        // Shown at once (no fade-in). The black cover stays clear until Play, when it fades in.
+        cover = MenuUI.Shade(canvas, 0f);
         cover.color = new Color(0, 0, 0, 0);
         cover.raycastTarget = false;
+        group.alpha = 1f;
+        if (wind != null) wind.volume = 0.45f;
     }
 
     void Update()
@@ -105,7 +92,6 @@ public class TitleScreen : MonoBehaviour
     {
         group.interactable = false;
         // fade to black (the opening also starts from black), not to the shelter underneath
-        if (fadeIn != null) StopCoroutine(fadeIn);
         var black = cover;
         black.raycastTarget = true;
         black.transform.SetAsLastSibling();
