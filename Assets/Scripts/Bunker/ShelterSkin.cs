@@ -473,9 +473,14 @@ public static class Skin
                 if (prev != null) RenderTexture.ReleaseTemporary(prev);
                 prev = step; cur = step;
             }
-            var final = new RenderTexture(prev.width, prev.height, 0) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-            Graphics.Blit(prev, final);
+            // grow back up in two bilinear steps, so the stretch to full screen is smooth instead of blocky
+            var up = RenderTexture.GetTemporary(Mathf.Max(1, w / 8), Mathf.Max(1, h / 8), 0);
+            up.filterMode = FilterMode.Bilinear;
+            Graphics.Blit(prev, up);
             RenderTexture.ReleaseTemporary(prev);
+            var final = new RenderTexture(Mathf.Max(1, w / 4), Mathf.Max(1, h / 4), 0) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            Graphics.Blit(up, final);
+            RenderTexture.ReleaseTemporary(up);
             if (blurred != null) UnityEngine.Object.Destroy(blurred);
             blurred = final;
             blurredFrom = s;
@@ -890,6 +895,7 @@ public class EventPage : MonoBehaviour
 {
     Font font;
     BunkerUI ui;
+    RawImage backdrop;
     Image portrait;
     Text body;
     readonly SkinButton[] options = new SkinButton[3];
@@ -911,8 +917,8 @@ public class EventPage : MonoBehaviour
 
     void Build()
     {
-        var dark = Skin.Overlay(transform, 0.72f);
-        dark.gameObject.AddComponent<ClickCatcher>().onClick = () => skipTyping = true;
+        backdrop = Skin.Backdrop(transform);
+        backdrop.gameObject.AddComponent<ClickCatcher>().onClick = () => skipTyping = true;
         portrait = Skin.Portrait(transform, new Vector2(0.5f, 1), new Vector2(0, -280), new Vector2(330, 410));
         body = Skin.Label("Body", transform, font, 34, ShelterSkin.Cream, TextAnchor.UpperCenter);
         body.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -929,6 +935,7 @@ public class EventPage : MonoBehaviour
 
     public void Show(EventCard card, Action onDone)
     {
+        Skin.FillBackdrop(backdrop);
         gameObject.SetActive(true);
         transform.SetAsLastSibling();
         var sprite = card.portraitGroup >= 0 ? ShelterSkin.PortraitFor(ui, card.portraitGroup) : null;
