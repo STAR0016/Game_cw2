@@ -2,3 +2,6 @@ Sound effects: Kenney (kenney.nl) - Impact Sounds, Interface Sounds, RPG Audio -
 Wind ambience: 'Wind' from OpenGameArt.org (opengameart.org/content/wind) - CC0 1.0
 Footsteps (Steps/Concrete, Steps/Wood, Steps/Ladder): "Footsteps on different surfaces" by congusbongus, OpenGameArt.org (opengameart.org/content/footsteps-on-different-surfaces) - CC BY 3.0. Derived from freesound.org sounds by swuing: footstep-concrete.wav (freesound.org/people/swuing/sounds/38873/) and footstep-wood.wav (freesound.org/people/swuing/sounds/38876/). Ladder rungs are the wood steps pitched down and filtered.
 Map music: "Of Stone (Strings Loop)" by Trevor Lentz, OpenGameArt.org (opengameart.org/node/172050) - CC BY 4.0. Loudness normalised.
+Shelter music (Music/Shelter/Shelter_Theme.ogg) is a mix of two tracks:
+  - "Whispering Dewdrops" by HOYO-MiX - listed as CC0 at the source it was downloaded from. Trimmed and loudness normalised.
+  - "Fireplace Sound loop" by PagDev, OpenGameArt.org (opengameart.org/content/fireplace-sound-loop) - CC0 1.0. Looped under the music as a quiet bed.

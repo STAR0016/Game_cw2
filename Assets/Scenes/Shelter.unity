@@ -2987,8 +2987,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e27da157e47b0b4fa0dafd3ba7067cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BunkerManager
-  music: {fileID: 8300000, guid: e9542b68186a2104eb09f3eea4bd56ee, type: 3}
-  musicVolume: 0.3
+  music: {fileID: 8300000, guid: b5ee12d14c6549338f6eb09995c5677f, type: 3}
+  musicVolume: 0.28
   openingFont: {fileID: 12800000, guid: 4cb99726283a1ea46aae07700081061f, type: 3}
   openingWind: {fileID: 8300000, guid: f8e17dcc82a89e14da4932b73a66c286, type: 3}
   openingKnock: {fileID: 8300000, guid: ca3324b2c71dc5f45b2fdf71de97220b, type: 3}
