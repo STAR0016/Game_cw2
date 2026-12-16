@@ -18,7 +18,7 @@ public class OpeningPlayer : MonoBehaviour
     {
         "Nobody worried when the snow began. It was just another winter, until it turned into a blizzard that killed the power, buried the roads and tore the city apart. We had to save ourselves.",
         "Before the roads closed, I led my family out: my wife and son, my parents and hers, and my two cousins. The old house at the edge of town was all we had left.",
-        "Four cans, half a sack of flour, a few bottles of water. Not enough for nine people. Then the radio crackled one last time: the storm would last ten days.",
+        "A few cans, some flour, a little water. It would feed nine people for a few days at most. Then the radio crackled one last time: the storm would last ten days.",
         "That first night, someone knocked. Six strangers, half-frozen, begging to come in. Every mouth I fed would be taken from my own family. I opened the door anyway.",
     };
 

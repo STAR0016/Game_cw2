@@ -31,7 +31,7 @@ public static class GameConfig
     public const float StarveDeathChance = 0.30f; // when fullness is 0
 
     // Starting values
-    public const int StartFood = 45;
+    public const int StartFood = 30;   // matches the opening: "a few days at most" for nine people
     public const int StartMedicine = 2;
     public const int FamilyStart = 8;
     public const int OutsiderStart = 6;
