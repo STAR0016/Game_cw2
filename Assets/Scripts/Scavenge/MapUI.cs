@@ -101,6 +101,7 @@ namespace CW2.Scavenge
 
             BuildShelterAndMarkers();
             BuildPanel();
+            BuildBackButton();
             ShowLastTrip();
 
             int first = locations.FindIndex(l => !string.IsNullOrEmpty(l.sceneName));
@@ -376,8 +377,25 @@ namespace CW2.Scavenge
             var l = locations[selected];
             if (string.IsNullOrEmpty(l.sceneName)) return;
             Click();
+            GameState.ScavengedToday = true;   // one trip per day (shelter side)
             SceneManager.LoadScene(l.sceneName);
         }
+
+        // "Stay in tonight": back to the shelter without scavenging (only when the shelter scene is in the build).
+        void BuildBackButton()
+        {
+            if (!Application.CanStreamedLevelBeLoaded(ShelterScene)) return;
+            var back = Txt(frame, "BackToShelter", handFont, 34, PaperInk, TextAnchor.UpperLeft, "<  Stay in the shelter");
+            Place(back.rectTransform, new Vector2(0, 1), new Vector2(50, -160), new Vector2(420, 48), new Vector2(0, 1));
+            back.raycastTarget = true;
+            Halo(back.gameObject, 1.5f);
+            var b = back.gameObject.AddComponent<Button>();
+            b.targetGraphic = back;
+            var c = b.colors; c.highlightedColor = new Color(0.6f, 0.15f, 0.1f); b.colors = c;
+            b.onClick.AddListener(() => { Click(); SceneManager.LoadScene(ShelterScene); });
+        }
+
+        const string ShelterScene = "Shelter";
 
         void Click()
         {

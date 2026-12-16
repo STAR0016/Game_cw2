@@ -17,11 +17,9 @@ public class BunkerUI : MonoBehaviour
     [Header("HUD")]
     public TMP_Text dayText;
     public TMP_Text foodText;
-    public TMP_Text waterText;
     public TMP_Text medicineText;
     [Tooltip("{0} is replaced by the number. Use just {0} if you show an icon next to it.")]
     public string foodFormat = "Food {0}";
-    public string waterFormat = "Water {0}";
     public string medicineFormat = "Medicine {0}";
     public TMP_Text reportText;
     public Button endDayButton;
@@ -60,7 +58,7 @@ public class BunkerUI : MonoBehaviour
         }
 
         if (endDayButton != null) endDayButton.onClick.AddListener(m.EndDay);
-        if (scavengeButton != null) scavengeButton.onClick.AddListener(m.DemoScavenge);
+        if (scavengeButton != null) scavengeButton.onClick.AddListener(m.GoScavenge);
         if (debugPanel != null) debugPanel.SetActive(false);
     }
 
@@ -121,7 +119,6 @@ public class BunkerUI : MonoBehaviour
 
         if (dayText != null) dayText.text = "Day " + GameState.Day + " / " + GameConfig.TotalDays;
         if (foodText != null) foodText.text = string.Format(foodFormat, GameState.Food);
-        if (waterText != null) waterText.text = string.Format(waterFormat, GameState.Water);
         if (medicineText != null) medicineText.text = string.Format(medicineFormat, GameState.Medicine);
 
         for (int i = 0; i < groups.Length && i < 2; i++)
@@ -161,7 +158,7 @@ public class BunkerUI : MonoBehaviour
         if (debugText == null) return;
         var sb = new StringBuilder();
         sb.AppendLine("DEBUG  (F1 hide, F2 +20 food +1 medicine)");
-        sb.AppendLine("Day " + GameState.Day + "/" + GameConfig.TotalDays + "   Food " + GameState.Food + "  Water " + GameState.Water + "  Med " + GameState.Medicine);
+        sb.AppendLine("Day " + GameState.Day + "/" + GameConfig.TotalDays + "   Food " + GameState.Food + "  Med " + GameState.Medicine);
         for (int i = 0; i < 2; i++)
         {
             var g = GameState.Group(i);

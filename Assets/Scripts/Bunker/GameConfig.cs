@@ -26,8 +26,15 @@ public static class GameConfig
 
     // Starting values
     public const int StartFood = 45;
-    public const int StartWater = 30;
     public const int StartMedicine = 2;
     public const int FamilyStart = 8;
     public const int OutsiderStart = 6;
+
+    // Scavenging -> shelter conversion
+    public const float FullnessPerRation = 10f;   // an item's fullness value / this = rations it gives (canned food 30 -> 3)
+    public const int MedicinePerItem = 1;         // every medicine item counts as one dose
+
+    // Scene names (must be in Build Settings)
+    public const string ShelterScene = "Shelter";
+    public const string MapScene = "Scavenge_Map";
 }

@@ -25,6 +25,7 @@ namespace CW2.Scavenge
         public Sprite brushX;
 
         public const string MapSceneName = "Scavenge_Map";
+        public const string ShelterSceneName = "Shelter";
 
         static readonly Color Ink = new Color(0.90f, 0.87f, 0.80f);
         static readonly Color InkDim = new Color(0.90f, 0.87f, 0.80f, 0.55f);
@@ -485,11 +486,14 @@ namespace CW2.Scavenge
                 Place(none.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-600, 60), new Vector2(1200, 80));
             }
             var sum = Txt(root, "Summary", bodyFont, 34, Ink, TextAnchor.MiddleCenter,
-                $"Food  +{food} fullness          Medicine  +{meds} health");
+                $"Food  +{Mathf.RoundToInt(r.totalFullness / GameConfig.FullnessPerRation)} rations          Medicine  +{r.medicineItems * GameConfig.MedicinePerItem}");
             Place(sum.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-700, -170), new Vector2(1400, 60));
 
-            Button(root, "Continue", "BACK TO THE MAP", new Vector2(-200, 70), new Vector2(400, 80),
-                () => SceneManager.LoadScene(Application.CanStreamedLevelBeLoaded(MapSceneName) ? MapSceneName : SceneManager.GetActiveScene().name),
+            // Back to the shelter, where the loot becomes supplies; falls back to the map if the shelter isn't built in.
+            bool shelter = Application.CanStreamedLevelBeLoaded(ShelterSceneName);
+            Button(root, "Continue", shelter ? "BACK TO THE SHELTER" : "BACK TO THE MAP", new Vector2(-200, 70), new Vector2(400, 80),
+                () => SceneManager.LoadScene(shelter ? ShelterSceneName
+                    : Application.CanStreamedLevelBeLoaded(MapSceneName) ? MapSceneName : SceneManager.GetActiveScene().name),
                 new Vector2(0.5f, 0));
         }
 

@@ -13,7 +13,8 @@ namespace CW2.Scavenge.EditorTools
     {
         static readonly string[] Scenes =
         {
-            "Assets/Scenes/Scavenge_Map.unity",       // first scene = the game starts on the night map
+            "Assets/Scenes/Shelter.unity",            // first scene = the game starts in the shelter
+            "Assets/Scenes/Scavenge_Map.unity",
             "Assets/Scenes/Scavenge_Apartment.unity",
             "Assets/Scenes/Scavenge_Store.unity",
             "Assets/Scenes/Scavenge_Clinic.unity",

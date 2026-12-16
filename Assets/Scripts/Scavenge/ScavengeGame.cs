@@ -12,6 +12,8 @@ namespace CW2.Scavenge
         public float secondsUsed;
         public List<ItemStack> items = new List<ItemStack>();
         public List<ItemStack> lost = new List<ItemStack>();
+        public float totalFullness;   // sum of the kept food items' fullness values
+        public int medicineItems;     // number of kept medicine items
     }
 
     /// <summary>Runs one scavenging trip: timer, searching, looting, leaving.</summary>
@@ -288,7 +290,13 @@ namespace CW2.Scavenge
             {
                 // Caught out after dark: half of everything is dropped while fleeing.
                 int kept = escaped ? s.count : s.count / 2;
-                if (kept > 0) result.items.Add(new ItemStack(s.id, kept));
+                if (kept > 0)
+                {
+                    result.items.Add(new ItemStack(s.id, kept));
+                    var def = database.Get(s.id);
+                    if (def != null && def.category == ItemCategory.Medicine) result.medicineItems += kept;
+                    else if (def != null) result.totalFullness += def.value * kept;
+                }
                 if (s.count - kept > 0) result.lost.Add(new ItemStack(s.id, s.count - kept));
             }
             LastResult = result;

@@ -48,7 +48,6 @@ public static class BunkerUISkeleton
         ui.dayText = Txt("DayText", root, .02f, .92f, .35f, .99f, "Day 1 / 10", 44, TextAlignmentOptions.Left, Color.white);
         var res = new Color(.9f, .85f, .6f);
         ui.foodText = Txt("FoodText", root, .62f, .93f, .75f, .99f, "Food", 32, TextAlignmentOptions.Right, res);
-        ui.waterText = Txt("WaterText", root, .75f, .93f, .87f, .99f, "Water", 32, TextAlignmentOptions.Right, res);
         ui.medicineText = Txt("MedicineText", root, .87f, .93f, .99f, .99f, "Medicine", 32, TextAlignmentOptions.Right, res);
         ui.reportText = Txt("ReportText", root, .25f, .82f, .75f, .92f, "", 28, TextAlignmentOptions.Top, new Color(.8f, .8f, .85f));
 
@@ -58,7 +57,7 @@ public static class BunkerUISkeleton
         ui.groups[1] = MakeGroup(root, 1, "Outsiders", .62f, .92f, new Color(.45f, .60f, .45f), knob);
 
         // ---------- bottom buttons ----------
-        ui.scavengeButton = Btn("ScavengeButton", root, .03f, .03f, .17f, .09f, "[Demo] Scavenge", new Color(.35f, .35f, .45f), 26);
+        ui.scavengeButton = Btn("ScavengeButton", root, .03f, .03f, .17f, .09f, "Go Scavenging", new Color(.35f, .35f, .45f), 26);
         ui.endDayButton = Btn("EndDayButton", root, .80f, .03f, .97f, .12f, "End Day", new Color(.70f, .45f, .15f), 40);
 
         // ---------- panels (created inactive: tick them on in the Hierarchy to edit them) ----------

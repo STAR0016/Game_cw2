@@ -28,7 +28,9 @@ public class GroupData
 public static class GameState
 {
     public static int Day = 1;
-    public static int Food, Water, Medicine;
+    public static int Food, Medicine;
+    public static bool Started;          // false until the first NewGame(), so returning from scavenging doesn't reset
+    public static bool ScavengedToday;   // one trip per day; lives here because the shelter scene reloads
     public static GroupData Family, Outsiders;
     public static int FavorDays;          // hidden: nights the family was fed less than the outsiders
     public static int OutsiderWave = 1;   // which batch of outsiders has arrived
@@ -41,7 +43,6 @@ public static class GameState
     {
         Day = 1;
         Food = GameConfig.StartFood;
-        Water = GameConfig.StartWater;
         Medicine = GameConfig.StartMedicine;
         Family = new GroupData("Family", GameConfig.FamilyStart) { fullness = 70f, satisfaction = 60f, prevSatisfaction = 60f };
         Outsiders = new GroupData("Outsiders", GameConfig.OutsiderStart) { fullness = 40f, satisfaction = 40f, prevSatisfaction = 40f };
@@ -49,6 +50,8 @@ public static class GameState
         OutsiderWave = 1;
         Deaths.Clear();
         flags.Clear();
+        ScavengedToday = false;
+        Started = true;
     }
 
     public static GroupData Group(int i) { return i == 0 ? Family : Outsiders; }
@@ -58,11 +61,10 @@ public static class GameState
     public static int FlagAge(string f) { return flags.ContainsKey(f) ? Day - flags[f] : -1; }
     public static IEnumerable<string> AllFlags { get { return flags.Keys; } }
 
-    // Hook for the scavenging side: call this when the team gets back.
-    public static void AddSupplies(int food, int water, int medicine)
+    // Called when supplies come back to the shelter (scavenging, later dispatch).
+    public static void AddSupplies(int food, int medicine)
     {
         Food += food;
-        Water += water;
         Medicine += medicine;
     }
 }

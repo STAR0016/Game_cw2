@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using CW2.Scavenge;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class EndingResult
 {
@@ -11,30 +13,63 @@ public class EndingResult
 [RequireComponent(typeof(BunkerUI))]
 public class BunkerManager : MonoBehaviour
 {
+    [Tooltip("Shelter music. Leave empty to fade the music out in the shelter.")]
+    public AudioClip music;
+    [Range(0f, 1f)] public float musicVolume = 0.3f;
+
+    // The last scavenging result that was already turned into supplies (scene reloads must not add it twice).
+    static RaidResult appliedRaid;
+
     BunkerUI ui;
     readonly List<string> report = new List<string>();
-    bool scavengedToday;
     bool gameOver;
 
-    public bool ScavengedToday { get { return scavengedToday; } }
+    public bool ScavengedToday { get { return GameState.ScavengedToday; } }
     public bool GameOver { get { return gameOver; } }
 
     void Start()
     {
         ui = GetComponent<BunkerUI>();
         ui.Init(this);
-        NewGame();
+        MusicPlayer.Play(music, musicVolume, 2.5f);
+
+        // The shelter scene is reloaded every time the player comes back from scavenging:
+        // only start a new game the first time, otherwise carry on with the saved state.
+        if (!GameState.Started) NewGame();
+        else
+        {
+            ApplyRaidResult();
+            ui.Refresh();
+        }
     }
 
     public void NewGame()
     {
         GameState.NewGame();
         EventLibrary.Reset();
+        ScavengeGame.LastResult = null;
+        appliedRaid = null;
         report.Clear();
-        scavengedToday = false;
         gameOver = false;
-        ui.SetReport("Day 1. The blizzard has just begun. Decide tonight's rations.");
+        ui.SetReport("Day 1. The blizzard has just begun. Go out and scavenge, then decide tonight's rations.");
         ui.Refresh();
+    }
+
+    // Turns what came back in the backpack into shelter supplies.
+    void ApplyRaidResult()
+    {
+        var r = ScavengeGame.LastResult;
+        if (r == null || r == appliedRaid) return;
+        appliedRaid = r;
+
+        int food = Mathf.RoundToInt(r.totalFullness / GameConfig.FullnessPerRation);
+        int medicine = r.medicineItems * GameConfig.MedicinePerItem;
+        GameState.AddSupplies(food, medicine);
+
+        string head = r.escaped
+            ? "You made it back from the " + r.location + "."
+            : "You were caught out after dark at the " + r.location + " and dropped half of what you carried.";
+        ui.SetReport("Day " + GameState.Day + ". " + head + "\nBrought back: " + food + " food, " + medicine + " medicine.");
     }
 
     // ---------------- player actions ----------------
@@ -56,20 +91,21 @@ public class BunkerManager : MonoBehaviour
         ui.Refresh();
     }
 
-    // Stand-in for your teammate's scavenging result, so you can demo the loop alone.
-    public void DemoScavenge()
+    // Leaves the shelter for today's scavenging trip (night map -> location -> back here).
+    public void GoScavenge()
     {
-        if (scavengedToday || gameOver) return;
-        scavengedToday = true;
-        int food = Random.Range(12, 23), water = Random.Range(4, 9), med = Random.Range(0, 3);
-        GameState.AddSupplies(food, water, med);
-        ui.SetReport("[Demo] The scavengers return with " + food + " food, " + water + " water and " + med + " medicine.");
-        ui.Refresh();
+        if (GameState.ScavengedToday || gameOver) return;
+        if (!Application.CanStreamedLevelBeLoaded(GameConfig.MapScene))
+        {
+            ui.SetReport("The map scene (" + GameConfig.MapScene + ") is not in Build Settings.");
+            return;
+        }
+        SceneManager.LoadScene(GameConfig.MapScene);   // the trip is only used up once the player sets out from the map
     }
 
     public void DebugAddFood()
     {
-        GameState.AddSupplies(20, 0, 1);
+        GameState.AddSupplies(20, 1);
         ui.Refresh();
     }
 
@@ -99,7 +135,7 @@ public class BunkerManager : MonoBehaviour
         if (bad != null) { Finish(bad); return; }
 
         GameState.Day++;
-        scavengedToday = false;
+        GameState.ScavengedToday = false;
         string prefix = "Day " + GameState.Day + ".";
         ui.SetReport(report.Count > 0 ? prefix + " Last night:\n" + string.Join("\n", report.ToArray()) : prefix);
         ui.Refresh();
