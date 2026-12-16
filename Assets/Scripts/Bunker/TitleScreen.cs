@@ -218,16 +218,16 @@ public class CreditsPanel : MonoBehaviour
             if (l.Length == 0) { Gap(content, 14); continue; }
             if (l == "---") { Divider(content); continue; }
             if (l.StartsWith("= ")) Add(content, l.Substring(2), MenuUI.Cinzel, 76, InkDark);
-            else if (l.StartsWith("- ")) Add(content, "— " + l.Substring(2) + " —", MenuUI.Cinzel, 28, InkMid);
-            else if (l.StartsWith("# ")) { Gap(content, 4); Add(content, l.Substring(2), MenuUI.Cinzel, 22, InkMid); }
+            else if (l.StartsWith("- ")) Add(content, "— " + l.Substring(2) + " —", MenuUI.Cinzel, 30, InkMid);
+            else if (l.StartsWith("# ")) { Gap(content, 4); Add(content, l.Substring(2), MenuUI.Cinzel, 24, InkMid); }
             else if (l.StartsWith("* ")) Add(content, l.Substring(2), MenuUI.CrimsonBold, 36, InkDark);
             else if (l.StartsWith(". "))
             {
                 string s = l.Substring(2).Trim();
                 if (s.EndsWith(":")) continue;                     // e.g. "Student ID:" not filled in yet
-                Add(content, s, MenuUI.Crimson, 20, InkMid);
+                Add(content, s, MenuUI.Crimson, 22, InkMid);
             }
-            else Add(content, l, MenuUI.Crimson, 24, InkBody);
+            else Add(content, l, MenuUI.Crimson, 26, InkBody);
         }
     }
 
