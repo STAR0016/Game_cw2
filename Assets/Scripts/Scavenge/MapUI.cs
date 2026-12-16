@@ -112,7 +112,7 @@ namespace CW2.Scavenge
 
             Tips.Show("map", "Choosing where to go",
                 "Click a place on the map to see what's there, how dangerous it is and how much daylight you'll have, then press SET OUT. "
-              + "The far places hold more but give you less time. Changed your mind? Use Back to the shelter, top left.", bodyFont);
+              + "The far places hold more but give you less time. Changed your mind? Use Back to the shelter, bottom left.", bodyFont);
         }
 
         void Update()
@@ -335,7 +335,7 @@ namespace CW2.Scavenge
                 ? $"Last trip: {r.location}, brought back {n} item{(n == 1 ? "" : "s")}."
                 : $"Last trip: {r.location}, caught out after dark. Kept {n}.";
             var t = Txt(frame, "LastTrip", handFont, 32, PaperInk, TextAnchor.LowerLeft, text);
-            Place(t.rectTransform, Vector2.zero, new Vector2(50, 40), new Vector2(1200, 50), Vector2.zero);
+            Place(t.rectTransform, Vector2.zero, new Vector2(50, 128), new Vector2(1200, 50), Vector2.zero);
             Halo(t.gameObject, 1.5f);
         }
 
@@ -401,16 +401,25 @@ namespace CW2.Scavenge
         void BuildBackButton()
         {
             if (!Application.CanStreamedLevelBeLoaded(ShelterScene)) return;
-            // a dark tab like SET OUT, so it reads as a button and not as part of the map
-            var box = Img(frame, "BackToShelter", white, new Color(0.18f, 0.16f, 0.14f, 1f));
-            Place(box.rectTransform, new Vector2(0, 1), new Vector2(50, -168), new Vector2(440, 72), new Vector2(0, 1));
-            var o = box.gameObject.AddComponent<Outline>();
-            o.effectColor = Warm * 0.8f; o.effectDistance = new Vector2(2, -2);
-            var back = Txt(box.rectTransform, "Label", titleFont, 44, Ink, TextAnchor.MiddleCenter, "<  BACK TO THE SHELTER");
-            Stretch(back.rectTransform);
-            var b = box.gameObject.AddComponent<Button>();
-            b.targetGraphic = box;
-            var c = b.colors; c.highlightedColor = new Color(1.6f, 1.5f, 1.35f, 1f); b.colors = c;
+            // Hand-written like the rest of the map, just bigger and bold; bottom left, away from the title.
+            var back = Txt(frame, "BackToShelter", handFont, 46, PaperInk, TextAnchor.LowerLeft, "<  Back to the shelter");
+            back.fontStyle = FontStyle.Bold;
+            Place(back.rectTransform, Vector2.zero, new Vector2(50, 46), new Vector2(Mathf.Ceil(back.preferredWidth) + 8, 60), Vector2.zero);
+            back.raycastTarget = true;
+            Halo(back.gameObject, 1.5f);
+
+            // grey pencil underline
+            var line = Img(back.rectTransform, "Underline", white, new Color(0.35f, 0.34f, 0.32f, 0.85f));
+            Place(line.rectTransform, Vector2.zero, new Vector2(0, -6), new Vector2(Mathf.Ceil(back.preferredWidth), 3), Vector2.zero);
+            line.raycastTarget = false;
+
+            var hover = back.gameObject.AddComponent<InkHover>();
+            hover.text = back; hover.line = line;
+            hover.normal = PaperInk; hover.lit = new Color(0.70f, 0.11f, 0.09f);   // the red pencil used on the map
+            hover.lineNormal = line.color; hover.lineLit = new Color(0.70f, 0.11f, 0.09f, 0.9f);
+
+            var b = back.gameObject.AddComponent<Button>();
+            b.transition = Selectable.Transition.None;
             b.onClick.AddListener(() => { Click(); SceneManager.LoadScene(ShelterScene); });
         }
 
@@ -483,6 +492,25 @@ namespace CW2.Scavenge
             var s = go.AddComponent<UnityEngine.UI.Shadow>();
             s.effectColor = new Color(0, 0, 0, 0.9f);
             s.effectDistance = new Vector2(d, -d);
+        }
+    }
+
+    // Ink that lights up red under the mouse, with its underline, and grows a touch.
+    public class InkHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    {
+        public Text text;
+        public Image line;
+        public Color normal, lit, lineNormal, lineLit;
+
+        public void OnPointerEnter(PointerEventData e) { Set(true); }
+        public void OnPointerExit(PointerEventData e) { Set(false); }
+        void OnDisable() { Set(false); }
+
+        void Set(bool on)
+        {
+            if (text != null) text.color = on ? lit : normal;
+            if (line != null) line.color = on ? lineLit : lineNormal;
+            transform.localScale = Vector3.one * (on ? 1.05f : 1f);
         }
     }
 }
