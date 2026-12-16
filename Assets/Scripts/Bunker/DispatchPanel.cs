@@ -119,6 +119,9 @@ public class DispatchPanel : MonoBehaviour
         root.transform.SetAsLastSibling();
         root.SetActive(true);
         Refresh();
+        Tips.Show("dispatch", "Sending a team",
+            "The team takes food for the road and comes back in a day or two with whatever they find. Your family is careful and brings back less. "
+          + "The outsiders push further, and now and then one of them doesn't come back.", font);
     }
 
     public void Close() { root.SetActive(false); }

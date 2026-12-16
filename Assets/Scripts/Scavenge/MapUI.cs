@@ -109,6 +109,10 @@ namespace CW2.Scavenge
 
             int first = locations.FindIndex(l => !string.IsNullOrEmpty(l.sceneName));
             if (first >= 0) Select(first);
+
+            Tips.Show("map", "Choosing where to go",
+                "Click a place on the map to see what's there, how dangerous it is and how much daylight you'll have, then press SET OUT. "
+              + "The far places hold more but give you less time. Changed your mind? Stay in the shelter.", bodyFont);
         }
 
         void Update()
@@ -371,7 +375,7 @@ namespace CW2.Scavenge
                 goButton.interactable = false;
                 return;
             }
-            int secs = Mathf.RoundToInt(l.minutesOnSite * 60f);
+            int secs = Mathf.RoundToInt(ScavengeGame.RaidSecondsFor(l.displayName, l.minutesOnSite * 60f));
             infoText.text =
                 $"Distance   {l.distance}\n" +
                 $"Danger     {l.danger}\n" +

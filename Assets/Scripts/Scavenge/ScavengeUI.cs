@@ -342,6 +342,9 @@ namespace CW2.Scavenge
             lootHint.text = "double-click an item to move it";
             lootRoot.SetActive(true);
             Refresh();
+            Tips.Show("scav_loot", "Searching",
+                "Double-click an item to put it in your backpack, and double-click it again to take it back out. "
+              + "Space is tight: nothing stacks out here, and big things like a first aid kit take two cells.", bodyFont);
         }
 
         /// <summary>Backpack only (Tab while exploring): what you carry and what it is worth back home.</summary>

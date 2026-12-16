@@ -27,6 +27,11 @@ public class ShelterSkin : MonoBehaviour
     SkinButton scavengeBtn, dispatchBtn, endDayBtn;
     readonly SkinButton[] groupLabels = new SkinButton[2];
 
+    // Day 1 introduction (coach marks over the real screen)
+    GameObject introRoot, introDim;
+    bool introOpen;
+    float tipPoll;
+
     // F1 debug text (Ember look: plain small text, no panel)
     Text debugText;
     public bool DebugOpen { get { return debugText != null && debugText.gameObject.activeSelf; } }
@@ -208,13 +213,117 @@ public class ShelterSkin : MonoBehaviour
         }
 
         scavengeBtn.Interactable = !mgr.ScavengedToday && !mgr.GameOver;
-        scavengeBtn.SetText(mgr.ScavengedToday ? "Already went out today" : "Go scavenging");
+        bool locked = GameState.LockedDay == GameState.Day;
+        scavengeBtn.SetText(locked ? "Staying in today" : mgr.ScavengedToday ? "Already went out today" : "Go scavenging");
         string why = Expedition.CantSendReason();
         dispatchBtn.Interactable = why == null && !mgr.GameOver;
         dispatchBtn.SetText(away != null ? "Team out" : "Send a team");
         endDayBtn.Interactable = !mgr.GameOver;
 
         if (cardPage.gameObject.activeSelf) cardPage.Refresh(false);
+    }
+
+    // ------------------------------------------------------------------ tutorial
+
+    // Day 1, after the day card: the goal in the middle, and a short note next to everything on screen.
+    public void ShowIntro()
+    {
+        if (mgr.GameOver || Tips.Seen("intro")) return;
+        Tips.MarkSeen("intro");
+        introOpen = true;
+
+        // dim only the picture (a layer between the background and the HUD), so every control stays readable
+        var dim = Skin.Img("IntroDim", hud.parent, null);
+        Skin.Stretch(dim.rectTransform);
+        dim.color = new Color(0.02f, 0.015f, 0.01f, 0.72f);
+        dim.raycastTarget = false;
+        dim.transform.SetSiblingIndex(hud.GetSiblingIndex());
+        introDim = dim.gameObject;
+        reportText.gameObject.SetActive(false);
+
+        var root = Skin.Rect("Intro", overlayRoot);
+        Skin.Stretch(root);
+        introRoot = root.gameObject;
+        overlayRoot.SetAsLastSibling();
+        root.SetAsLastSibling();
+        var block = Skin.Img("Blocker", root, null);
+        Skin.Stretch(block.rectTransform);
+        block.color = new Color(0, 0, 0, 0);
+        block.raycastTarget = true;    // the screen is only a picture while the intro is up
+
+        Note(root, "Day and temperature", "Ten days to get through. It gets colder every day, and the cold makes people ill.",
+             new Vector2(0, 1), new Vector2(0, 1), new Vector2(360, -122), 620, TextAnchor.UpperLeft);
+        Note(root, "Supplies", "One food feeds one person for a night. Medicine treats a cough; a medical kit cures a fever that won't break.",
+             new Vector2(1, 1), new Vector2(1, 1), new Vector2(-56, -96), 720, TextAnchor.UpperRight);
+        Note(root, "Family", "Your wife, your son, both your parents and hers, and two cousins. Click to see how they're doing.",
+             new Vector2(0.23f, 0.205f), new Vector2(0, 0), new Vector2(0, 34), 560, TextAnchor.LowerLeft);
+        Note(root, "Outsiders", "The strangers you let in. Click them too, or click the people in the picture.",
+             new Vector2(0.70f, 0.205f), new Vector2(0, 0), new Vector2(0, 34), 520, TextAnchor.LowerLeft);
+        Note(root, "Go scavenging", "Go out yourself: pick a place on the map and search it before dark. Once a day.",
+             new Vector2(0, 0), new Vector2(0, 0), new Vector2(56, 118), 460, TextAnchor.LowerLeft);
+        Note(root, "Send a team", "Send one or two people out on their own. They come back a day or two later.",
+             new Vector2(0, 0), new Vector2(0, 0), new Vector2(560, 118), 470, TextAnchor.LowerLeft);
+        Note(root, "End the day", "Decide who eats and who gets medicine tonight, then sleep. Every night brings something.",
+             new Vector2(1, 0), new Vector2(1, 0), new Vector2(-56, 118), 520, TextAnchor.LowerRight);
+
+        var glow = Skin.Img("Glow", root, Skin.SoftCircle);
+        Skin.Place(glow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(1300, 560));
+        glow.color = new Color(0.02f, 0.015f, 0.01f, 0.9f);
+        glow.raycastTarget = false;
+        var title = Skin.Label("Title", root, font, 54, Amber, TextAnchor.MiddleCenter);
+        Skin.Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 200), new Vector2(1000, 70));
+        title.text = "Ten days";
+        var body = Skin.Label("Body", root, font, 29, Cream, TextAnchor.UpperCenter);
+        body.horizontalOverflow = HorizontalWrapMode.Wrap;
+        body.lineSpacing = 1.2f;
+        Skin.Place(body.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1), new Vector2(0, 150), new Vector2(980, 230));
+        body.text = "The storm will last ten days. Keep both groups alive, fed and on your side: on the last day, "
+                  + "how your family and the outsiders feel about you decides how this ends.\n\nFood won't last. Go out yourself, or send someone.";
+        var skip = SkinButton.Create(root, font, "Skip all tips", 26, () => CloseIntro(true), Dim);
+        Skin.Place(skip.Rect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-210, -150), new Vector2(10, 40));
+        var ok = SkinButton.Create(root, font, "Got it  →", 34, () => CloseIntro(false), Amber);
+        Skin.Place(ok.Rect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(210, -150), new Vector2(10, 50));
+    }
+
+    void Note(Transform parent, string head, string text, Vector2 anchor, Vector2 pivot, Vector2 pos, float width, TextAnchor align)
+    {
+        var t = Skin.Label("Note_" + head, parent, font, 23, Cream, align);
+        t.horizontalOverflow = HorizontalWrapMode.Wrap;
+        t.lineSpacing = 1.1f;
+        t.text = "<color=#EEB46E>" + head + "</color>\n" + text;
+        Skin.Place(t.rectTransform, anchor, pivot, pos, new Vector2(width, 110));
+    }
+
+    void CloseIntro(bool skipAll)
+    {
+        if (skipAll) Tips.SkipAllNow();
+        if (introRoot != null) Destroy(introRoot);
+        if (introDim != null) Destroy(introDim);
+        reportText.gameObject.SetActive(true);
+        introOpen = false;
+    }
+
+    // Tips that depend on the state of things: checked twice a second while the main screen is idle.
+    void Update()
+    {
+        if (Tips.Skipped || mgr == null || mgr.GameOver || GameState.Family == null) return;
+        tipPoll -= Time.unscaledDeltaTime;
+        if (tipPoll > 0f) return;
+        tipPoll = 0.5f;
+        if (introOpen || Tips.IsOpen || OverlayOpen || ui.BannerShowing || ui.DispatchOpen || OpeningPlayer.Playing || !Tips.Seen("intro")) return;
+
+        var f = GameState.Family; var o = GameState.Outsiders;
+        if (!Tips.Seen("sick") && (f.Ill > 0 || o.Ill > 0))
+            Tips.Show("sick", "Someone is ill",
+                "Treat a cough with medicine at the end of the day. Leave it for two nights and it becomes a fever that won't break, "
+              + "which only a first aid kit or an IV drip can cure. The clinic and the hospital are where to look.", font);
+        else if (!Tips.Seen("cold") && DayDisplay.TemperatureOn(GameState.Day) <= -11)
+            Tips.Show("cold", "It's getting colder",
+                "From here the thermometer only goes down. The colder it gets, the more easily people fall ill, and the hungry fall ill first.", font);
+        else if (!Tips.Seen("trust") && (GroupView.IsWarning(f) || GroupView.IsWarning(o)))
+            Tips.Show("trust", "Something's wrong",
+                "A ! next to a group means they're struggling: hungry, or losing faith in you. Leave them like that for a couple of nights "
+              + "and they may stop listening to you for good.", font);
     }
 
     // ------------------------------------------------------------------ overlays
@@ -225,6 +334,9 @@ public class ShelterSkin : MonoBehaviour
         cardPage.Hide();
         overlayRoot.SetAsLastSibling();
         night.Open();
+        Tips.Show("night", "Who eats tonight",
+            "Full rations keep people fed; half stretches the food but leaves them hungry. If there isn't enough for what you chose, "
+          + "the family eats first. Medicine only goes where you send it.", font);
     }
 
     public void OpenCard(int group)
@@ -232,6 +344,9 @@ public class ShelterSkin : MonoBehaviour
         if (mgr.GameOver) return;
         overlayRoot.SetAsLastSibling();
         cardPage.Open(group);
+        Tips.Show("card", "How they're doing",
+            "Fed drops every night and comes back with food. Trust is how much they believe in you: full bellies and fair treatment raise it, "
+          + "hunger, and watching the other side get more, wear it down.", font);
     }
 
     public void HideCard() { if (cardPage != null) cardPage.Hide(); }
@@ -242,6 +357,9 @@ public class ShelterSkin : MonoBehaviour
         night.Hide();
         overlayRoot.SetAsLastSibling();
         eventPage.Show(c, onDone);
+        Tips.Show("event", "Every night",
+            "Something happens every night, and there's rarely a right answer. What you choose changes how each group sees you, "
+          + "and what's left in the stores.", font);
     }
 
     public void ShowEnding(EndingResult e, Action onRestart, string buttonText = null)
@@ -964,17 +1082,73 @@ public class EventPage : MonoBehaviour
     void Choose(EventCard card, int idx, Action onDone)
     {
         var opt = card.options[idx];
+        var before = Snap.Take();
         if (opt.apply != null) opt.apply();
+        var after = Snap.Take();
         for (int i = 1; i < options.Length; i++) options[i].gameObject.SetActive(false);
         options[0].SetText("Continue  →");
         options[0].SetOnClick(() => { Hide(); onDone(); });
-        Type(opt.result);
+        string summary = Snap.Describe(before, after);
+        Type(opt.result, summary.Length > 0 ? "\n\n<size=24><color=#CDC4BA>" + summary + "</color></size>" : "");
         ui.Refresh();
     }
 
-    void Type(string s)
+    // What an event choice changed: supplies and people as numbers, trust only in words (it is never shown as a number).
+    struct Snap
+    {
+        public int food, med, kits, fam, outs, locked;
+        public float famTrust, outTrust;
+
+        public static Snap Take()
+        {
+            return new Snap
+            {
+                food = GameState.Food, med = GameState.Medicine, kits = GameState.MedicalKits,
+                fam = GameState.Family.headcount + (GameState.Away != null && GameState.Away.group == 0 ? GameState.Away.count : 0),
+                outs = GameState.Outsiders.headcount + (GameState.Away != null && GameState.Away.group == 1 ? GameState.Away.count : 0),
+                locked = GameState.LockedDay, famTrust = GameState.Family.satisfaction, outTrust = GameState.Outsiders.satisfaction
+            };
+        }
+
+        static void Num(System.Collections.Generic.List<string> parts, string what, int d)
+        {
+            if (d != 0) parts.Add(what + " " + (d > 0 ? "+" + d : "−" + (-d)));
+        }
+
+        static string Trust(string who, float d)
+        {
+            if (d >= 6f) return who + " seem much warmer towards you.";
+            if (d >= 2f) return who + " seem a little warmer towards you.";
+            if (d <= -6f) return who + " have turned cold towards you.";
+            if (d <= -2f) return who + " seem a little colder towards you.";
+            return null;
+        }
+
+        public static string Describe(Snap a, Snap b)
+        {
+            var nums = new System.Collections.Generic.List<string>();
+            Num(nums, "Food", b.food - a.food);
+            Num(nums, "Medicine", b.med - a.med);
+            Num(nums, "Kits", b.kits - a.kits);
+            Num(nums, "Family", b.fam - a.fam);
+            Num(nums, "Outsiders", b.outs - a.outs);
+            var lines = new System.Collections.Generic.List<string>();
+            if (nums.Count > 0) lines.Add(string.Join("     ", nums.ToArray()));
+            var words = new System.Collections.Generic.List<string>();
+            var fw = Trust("The family", b.famTrust - a.famTrust); if (fw != null) words.Add(fw);
+            var ow = Trust("The outsiders", b.outTrust - a.outTrust); if (ow != null) words.Add(ow);
+            if (b.locked != a.locked && b.locked == GameState.Day + 1) words.Add("You won't be able to go out tomorrow.");
+            if (words.Count > 0) lines.Add(string.Join("  ", words.ToArray()));
+            return string.Join("\n", lines.ToArray());
+        }
+    }
+
+    string suffix = "";
+
+    void Type(string s, string after = "")
     {
         fullText = s ?? "";
+        suffix = after ?? "";
         if (typing != null) StopCoroutine(typing);
         typing = StartCoroutine(TypeRoutine());
     }
@@ -990,7 +1164,7 @@ public class EventPage : MonoBehaviour
             body.text = fullText.Substring(0, Mathf.Min(fullText.Length, (int)n));
             yield return null;
         }
-        body.text = fullText;
+        body.text = fullText + suffix;    // the consequences appear once the text is done
         foreach (var o in options) if (o.gameObject.activeSelf) o.Interactable = true;
         typing = null;
     }

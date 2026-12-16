@@ -85,6 +85,10 @@ public class BunkerUI : MonoBehaviour
         }
     }
 
+    public void ShowIntro() { if (skin != null) skin.ShowIntro(); }
+    public bool BannerShowing { get { return dayDisplay != null && dayDisplay.IsShowing; } }
+    public bool DispatchOpen { get { return dispatchPanel != null && dispatchPanel.IsOpen; } }
+
     public void OpenDispatch()
     {
         if (card != null) card.Hide();

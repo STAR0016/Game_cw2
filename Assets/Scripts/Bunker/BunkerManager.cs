@@ -77,14 +77,14 @@ public class BunkerManager : MonoBehaviour
         if (!OpeningPlayer.HasSlides)
         {
             MusicPlayer.Play(music, musicVolume, 2.5f);
-            ui.ShowDayBanner(1);
+            ui.ShowDayBanner(1, ui.ShowIntro);
             return;
         }
         MusicPlayer.Play(null, 0f, 0.5f);
         OpeningPlayer.Play(openingFont, openingWind, openingKnock, openingTypeTick, () =>
         {
             MusicPlayer.Play(music, musicVolume, 2.5f);
-            ui.ShowDayBanner(1);
+            ui.ShowDayBanner(1, ui.ShowIntro);
         });
     }
 
@@ -106,7 +106,7 @@ public class BunkerManager : MonoBehaviour
         int people = GameConfig.FamilyStart + GameConfig.OutsiderStart + 1;
         ui.SetReport("Day 1. " + people + " people under one roof, and food for a few days. Go out and scavenge, then decide tonight's rations.");
         ui.Refresh();
-        if (dayBanner) ui.ShowDayBanner(1);
+        if (dayBanner) ui.ShowDayBanner(1, ui.ShowIntro);
     }
 
     // Turns what came back in the backpack into shelter supplies.
@@ -116,6 +116,7 @@ public class BunkerManager : MonoBehaviour
         if (r == null || r == appliedRaid) return false;
         appliedRaid = r;
 
+        if (!r.escaped) GameState.SetFlag("caught_out");   // the frostbite event looks for this
         int food = Mathf.RoundToInt(r.totalFullness / GameConfig.FullnessPerRation);
         int medicine = r.medicineItems * GameConfig.MedicinePerItem;
         int kits = r.bigMedicineItems;
@@ -231,6 +232,12 @@ public class BunkerManager : MonoBehaviour
         GameState.Day++;
         GameState.ScavengedToday = false;
         GameState.TodayLocation = null;
+        if (GameState.LockedDay == GameState.Day)
+        {
+            // a choice last night keeps you home today
+            GameState.ScavengedToday = true;
+            report.Add("You can't go out today. " + GameState.LockReason);
+        }
         Expedition.TryReturn(report);      // a dispatched team may be back this morning
         string prefix = "Day " + GameState.Day + ".";
         ui.SetReport(report.Count > 0 ? prefix + " Last night:\n" + string.Join("\n", report.ToArray()) : prefix);

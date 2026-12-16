@@ -47,6 +47,8 @@ public class OpeningPlayer : MonoBehaviour
     int front;
     bool advance, skipAll, finished;
 
+    public static bool Playing;   // true while the opening is on screen (tips wait for it)
+
     public static bool HasSlides { get { return Resources.Load<Texture2D>(SlideFolder + "1") != null; } }
 
     public static OpeningPlayer Play(Font captionFont, AudioClip wind, AudioClip knock, AudioClip typeTick, Action done)
@@ -59,6 +61,7 @@ public class OpeningPlayer : MonoBehaviour
         p.typeClip = typeTick;
         p.onDone = done;
         p.Build();
+        Playing = true;
         p.StartCoroutine(p.Run());
         return p;
     }
@@ -160,6 +163,7 @@ public class OpeningPlayer : MonoBehaviour
             yield return null;
         }
         finished = true;
+        Playing = false;
         if (onDone != null) onDone();
         Destroy(gameObject);
     }

@@ -47,6 +47,8 @@ public static class GameState
     public static bool Started;          // false until the first NewGame(), so returning from scavenging doesn't reset
     public static bool ScavengedToday;   // one trip per day; lives here because the shelter scene reloads
     public static string TodayLocation;  // where the protagonist went today (a team can't be sent there)
+    public static int LockedDay;         // a night event can keep the protagonist home on this day (0 = none)
+    public static string LockReason;
     public static Expedition Away;       // the team that is out scavenging, if any
     public static GroupData Family, Outsiders;
     public static int FavorDays;          // hidden: nights the family was fed less than the outsiders
@@ -66,6 +68,7 @@ public static class GameState
         Started = false;
         ScavengedToday = false;
         TodayLocation = null;
+        LockedDay = 0; LockReason = null;
         Away = null;
         Family = Outsiders = null;
         FavorDays = 0;
@@ -88,6 +91,7 @@ public static class GameState
         flags.Clear();
         ScavengedToday = false;
         TodayLocation = null;
+        LockedDay = 0; LockReason = null;
         Away = null;
         Started = true;
     }

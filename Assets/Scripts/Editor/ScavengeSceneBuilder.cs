@@ -88,7 +88,7 @@ namespace CW2.Scavenge.EditorTools
             };
             return BuildScene("Apartment Block", "BG_Apartment", "Scavenge_Apartment", db, floors, links, containers,
                 spawnFloor: 0, spawnX: p.X(470f), exitFloor: 0, exitX: p.X(470f), indoorMin: p.X(600f), indoorMax: p.X(2160f),
-                steps: "wood", raidSeconds: 270f, bgScale: p.s);
+                steps: "wood", raidSeconds: 180f, bgScale: p.s);
         }
 
         [MenuItem("CW2/Build Scene: Corner Store")]
@@ -117,7 +117,7 @@ namespace CW2.Scavenge.EditorTools
             };
             return BuildScene("Corner Store", "BG_Store", "Scavenge_Store", db, floors, links, containers,
                 spawnFloor: 0, spawnX: p.X(200f), exitFloor: 0, exitX: p.X(230f), indoorMin: p.X(504f), indoorMax: p.X(2384f),
-                steps: "wood", raidSeconds: 270f, bgScale: p.s);
+                steps: "wood", raidSeconds: 180f, bgScale: p.s);
         }
 
         [MenuItem("CW2/Build Scene: Clinic")]
@@ -145,7 +145,7 @@ namespace CW2.Scavenge.EditorTools
             };
             return BuildScene("Clinic", "BG_Clinic", "Scavenge_Clinic", db, floors, links, containers,
                 spawnFloor: 0, spawnX: p.X(300f), exitFloor: 0, exitX: p.X(280f), indoorMin: p.X(500f), indoorMax: p.X(2270f),
-                steps: "concrete", raidSeconds: 225f, bgScale: p.s);
+                steps: "concrete", raidSeconds: 150f, bgScale: p.s);
         }
 
         [MenuItem("CW2/Build Scene: School")]
@@ -176,7 +176,7 @@ namespace CW2.Scavenge.EditorTools
             };
             return BuildScene("School", "BG_School", "Scavenge_School", db, floors, links, containers,
                 spawnFloor: 0, spawnX: p.X(260f), exitFloor: 0, exitX: p.X(280f), indoorMin: p.X(520f), indoorMax: p.X(2400f),
-                steps: "concrete", raidSeconds: 225f, bgScale: p.s);
+                steps: "concrete", raidSeconds: 150f, bgScale: p.s);
         }
 
         [MenuItem("CW2/Build Scene: Hospital")]
@@ -210,7 +210,7 @@ namespace CW2.Scavenge.EditorTools
             };
             return BuildScene("Hospital", "BG_Hospital", "Scavenge_Hospital", db, floors, links, containers,
                 spawnFloor: 0, spawnX: p.X(600f), exitFloor: 0, exitX: p.X(600f), indoorMin: p.X(670f), indoorMax: p.X(2392f),
-                steps: "concrete", raidSeconds: 180f, bgScale: p.s);
+                steps: "concrete", raidSeconds: 150f, bgScale: p.s);
         }
 
         [MenuItem("CW2/Build Scene: Night Map")]
@@ -245,19 +245,19 @@ namespace CW2.Scavenge.EditorTools
             // Marker positions sit on each building's roof on the hand-drawn map (0..1 from the bottom-left).
             map.shelterPosition = new Vector2(0.4625f, 0.278f);
             map.locations.Add(new MapLocation { displayName = "Apartment Block", sceneName = "Scavenge_Apartment", preview = Bg("BG_Apartment"),
-                mapPosition = new Vector2(0.328f, 0.396f), distance = "Near", danger = "Low", likelyLoot = "Food, some medicine", minutesOnSite = 4.5f,
+                mapPosition = new Vector2(0.328f, 0.396f), distance = "Near", danger = "Low", likelyLoot = "Food, some medicine", minutesOnSite = 3f,
                 note = "Three floors of burnt-out flats round the corner. Kitchens, wardrobes, a trunk upstairs." });
             map.locations.Add(new MapLocation { displayName = "Corner Store", sceneName = "Scavenge_Store", preview = Bg("BG_Store"),
-                mapPosition = new Vector2(0.603f, 0.323f), distance = "Near", danger = "Low", likelyLoot = "Food", minutesOnSite = 4.5f,
+                mapPosition = new Vector2(0.603f, 0.323f), distance = "Near", danger = "Low", likelyLoot = "Food", minutesOnSite = 3f,
                 note = "Picked over once already. Nobody has been up to the stockroom yet." });
             map.locations.Add(new MapLocation { displayName = "Clinic", sceneName = "Scavenge_Clinic", preview = Bg("BG_Clinic"),
-                mapPosition = new Vector2(0.628f, 0.583f), distance = "Medium", danger = "Medium", likelyLoot = "Medicine", minutesOnSite = 3.75f,
+                mapPosition = new Vector2(0.628f, 0.583f), distance = "Medium", danger = "Medium", likelyLoot = "Medicine", minutesOnSite = 2.5f,
                 note = "Across the good bridge. The pipes burst and froze; mind the ice upstairs." });
             map.locations.Add(new MapLocation { displayName = "School", sceneName = "Scavenge_School", preview = Bg("BG_School"),
-                mapPosition = new Vector2(0.231f, 0.722f), distance = "Medium", danger = "Medium", likelyLoot = "Food, a little medicine", minutesOnSite = 3.75f,
+                mapPosition = new Vector2(0.231f, 0.722f), distance = "Medium", danger = "Medium", likelyLoot = "Food, a little medicine", minutesOnSite = 2.5f,
                 note = "Over the broken bridge. Someone boarded up the windows and was living on the top floor." });
             map.locations.Add(new MapLocation { displayName = "Hospital", sceneName = "Scavenge_Hospital", preview = Bg("BG_Hospital"),
-                mapPosition = new Vector2(0.434f, 0.917f), distance = "Far", danger = "High", likelyLoot = "Lots of medicine", minutesOnSite = 3f,
+                mapPosition = new Vector2(0.434f, 0.917f), distance = "Far", danger = "High", likelyLoot = "Lots of medicine", minutesOnSite = 2.5f,
                 note = "The far side of the city. The walk eats most of the night, but the supply room is on the top floor." });
 
             EnsureFolder("Assets/Scenes");

@@ -84,6 +84,7 @@ public class TitleScreen : MonoBehaviour
     void Play()
     {
         if (leaving || credits != null) return;
+        Tips.ResetAll();   // a new player at the stand: show every tip again
         leaving = true;
         StartCoroutine(Leave());
     }

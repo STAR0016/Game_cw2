@@ -32,7 +32,21 @@ namespace CW2.Scavenge
         public ItemDatabase database;
 
         [Header("Rules")]
-        public float raidSeconds = 270f;
+        public float raidSeconds = 270f;   // overridden by RaidSecondsFor (one table for the map and the scenes)
+
+        // Daylight on site: the near places (back in a day when you send a team) give 3:00, the far ones 2:30.
+        public static float RaidSecondsFor(string location, float fallback)
+        {
+            switch (location)
+            {
+                case "Apartment Block":
+                case "Corner Store": return 180f;
+                case "Clinic":
+                case "School":
+                case "Hospital": return 150f;
+            }
+            return fallback;
+        }
         public float warningSeconds = 30f;
         public float searchSeconds = 2.5f;
         public int backpackCols = 4;
@@ -57,20 +71,33 @@ namespace CW2.Scavenge
             containers = FindObjectsByType<LootContainer>();
             var rng = new System.Random(System.Environment.TickCount);
             foreach (var c in containers) c.Generate(rng, database);
+            raidSeconds = RaidSecondsFor(level.locationName, raidSeconds);
             TimeLeft = raidSeconds;
             ui.Init(this, database, level.locationName);
+            Tips.Show("scav_controls", "Out in the snow",
+                "A / D to walk, W / S to climb the ladders. Walk up to furniture and press F to search it; Tab opens your backpack. "
+              + "To go home, walk back to the broken wall on the left of the ground floor and press F. "
+              + "The clock at the top is the daylight you have left.", ui.bodyFont);
         }
 
         void Update()
         {
             if (state == State.Finished) return;
+            if (Tips.IsOpen) return;           // a tip is up: the game is paused and keys belong to the tip
 
             TimeLeft -= Time.deltaTime;
             bool warning = TimeLeft <= warningSeconds;
             ui.SetTimer(TimeLeft, warning);
             if (warning)
             {
-                if (!warned) { warned = true; if (sfx) sfx.LastMinute(); }
+                if (!warned)
+                {
+                    warned = true;
+                    if (sfx) sfx.LastMinute();
+                    Tips.Show("scav_dark", "It's getting dark",
+                        "Get back to the broken wall on the left of the ground floor and press F. If the dark catches you out here, "
+                      + "you'll drop half of what you're carrying on the way home.", ui.bodyFont);
+                }
                 int s = Mathf.CeilToInt(TimeLeft);
                 if (s != lastTickSecond) { lastTickSecond = s; if (sfx) sfx.Tick(); }
             }
