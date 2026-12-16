@@ -244,11 +244,11 @@ public class ShelterSkin : MonoBehaviour
         eventPage.Show(c, onDone);
     }
 
-    public void ShowEnding(EndingResult e, Action onRestart)
+    public void ShowEnding(EndingResult e, Action onRestart, string buttonText = null)
     {
         cardPage.Hide(); night.Hide(); eventPage.Hide();
         overlayRoot.SetAsLastSibling();
-        endingPage.Show(e, () => { endingPage.Hide(); onRestart(); });
+        endingPage.Show(e, () => { endingPage.Hide(); onRestart(); }, buttonText);
     }
 
     public static Sprite PortraitFor(BunkerUI ui, int group)
@@ -1100,9 +1100,10 @@ public class EndingPage : MonoBehaviour
         Skin.Place(again.Rect, new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(0, 90), new Vector2(10, 54));
     }
 
-    public void Show(EndingResult e, Action onRestart)
+    public void Show(EndingResult e, Action onRestart, string buttonText = null)
     {
         restart = onRestart;
+        again.SetText(buttonText ?? "Play again  →");
         gameObject.SetActive(true);
         transform.SetAsLastSibling();
         tier.text = e.tier == "Good" ? "a good ending" : e.tier == "Mixed" ? "a bittersweet ending" : "a bad ending";

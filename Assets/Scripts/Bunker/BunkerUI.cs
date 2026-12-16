@@ -240,7 +240,14 @@ public class BunkerUI : MonoBehaviour
     {
         if (card != null) card.Hide();
         if (eventPanel != null) eventPanel.Hide();
-        if (skin != null) { skin.ShowEnding(e, () => Manager.NewGame()); return; }
+        if (skin != null)
+        {
+            // Good ending: Continue -> credits -> Play again starts over from the opening.
+            // Every other ending: Play again goes straight back to day 1.
+            if (e.id == "good") skin.ShowEnding(e, () => EndCredits.Show(Manager.RestartFromOpening), "Continue  →");
+            else skin.ShowEnding(e, () => Manager.NewGame());
+            return;
+        }
         if (endingPanel != null) endingPanel.Show(e);
     }
 

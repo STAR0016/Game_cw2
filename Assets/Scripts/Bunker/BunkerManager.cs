@@ -22,7 +22,7 @@ public class BunkerManager : MonoBehaviour
     public AudioClip openingWind;
     public AudioClip openingKnock;
     public AudioClip openingTypeTick;
-    static bool openingShown;   // the opening plays once per launch, not again after "play again"
+    static bool titleShown;     // the main menu appears once per launch
 
     // The last scavenging result that was already turned into supplies (scene reloads must not add it twice).
     static RaidResult appliedRaid;
@@ -43,19 +43,15 @@ public class BunkerManager : MonoBehaviour
         // only start a new game the first time, otherwise carry on with the saved state.
         if (!GameState.Started)
         {
-            if (!openingShown && OpeningPlayer.HasSlides)
+            if (!titleShown)
             {
-                openingShown = true;
+                // Main menu -> Play -> opening slideshow -> day 1. The game is set up behind the menu.
+                titleShown = true;
                 StartGame(false);
                 MusicPlayer.Play(null, 0f, 0.5f);
-                OpeningPlayer.Play(openingFont, openingWind, openingKnock, openingTypeTick, () =>
-                {
-                    MusicPlayer.Play(music, musicVolume, 2.5f);
-                    ui.ShowDayBanner(1);
-                });
+                TitleScreen.Show(openingFont, openingWind, PlayOpening);
                 return;
             }
-            openingShown = true;
             NewGame();
         }
         else
@@ -67,6 +63,30 @@ public class BunkerManager : MonoBehaviour
     }
 
     public void NewGame() { StartGame(true); }
+
+    // Opening slideshow, then the day-1 card and the shelter music.
+    public void PlayOpening()
+    {
+        if (!OpeningPlayer.HasSlides)
+        {
+            MusicPlayer.Play(music, musicVolume, 2.5f);
+            ui.ShowDayBanner(1);
+            return;
+        }
+        MusicPlayer.Play(null, 0f, 0.5f);
+        OpeningPlayer.Play(openingFont, openingWind, openingKnock, openingTypeTick, () =>
+        {
+            MusicPlayer.Play(music, musicVolume, 2.5f);
+            ui.ShowDayBanner(1);
+        });
+    }
+
+    // After the good ending's credits: a fresh game from the very start (opening included).
+    public void RestartFromOpening()
+    {
+        StartGame(false);
+        PlayOpening();
+    }
 
     void StartGame(bool dayBanner)
     {
