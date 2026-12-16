@@ -23,12 +23,13 @@ public class OpeningPlayer : MonoBehaviour
     };
 
     // Per slide: start/end zoom and pan direction (in fractions of the screen).
+    // x > 0 moves the picture right (the view drifts left), y > 0 moves it up (the view drifts down).
     static readonly Vector3[] Moves =
     {
-        new Vector3( 0.03f, 0.00f, 1.00f),   // slow drift right, zoom in from 1.00
-        new Vector3(-0.02f, 0.01f, 1.04f),
-        new Vector3( 0.00f, -0.015f, 1.02f),
-        new Vector3( 0.015f, 0.00f, 1.00f),
+        new Vector3( 0.030f,  0.000f, 1.00f),   // 1 city: drift away from the advancing snow wall, towards the ruins
+        new Vector3(-0.030f,  0.000f, 1.02f),   // 2 escape: follow the family towards the lit cabin
+        new Vector3(-0.035f,  0.025f, 1.00f),   // 3 food: close in on the hand resting on the last can
+        new Vector3( 0.030f, -0.020f, 1.00f),   // 4 knock: close in on the faces in the door window
     };
 
     const float FadeTime = 1.1f;
