@@ -415,8 +415,9 @@ namespace CW2.Scavenge
 
             var hover = back.gameObject.AddComponent<InkHover>();
             hover.text = back; hover.line = line;
-            hover.normal = PaperInk; hover.lit = new Color(0.70f, 0.11f, 0.09f);   // the red pencil used on the map
-            hover.lineNormal = line.color; hover.lineLit = new Color(0.70f, 0.11f, 0.09f, 0.9f);
+            var amber = new Color(0.80f, 0.56f, 0.30f);   // the same amber as the SET OUT frame
+            hover.normal = PaperInk; hover.lit = amber;
+            hover.lineNormal = line.color; hover.lineLit = amber;
 
             var b = back.gameObject.AddComponent<Button>();
             b.transition = Selectable.Transition.None;
@@ -495,7 +496,7 @@ namespace CW2.Scavenge
         }
     }
 
-    // Ink that lights up red under the mouse, with its underline, and grows a touch.
+    // Ink that lights up amber under the mouse, with its underline, and grows a touch.
     public class InkHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         public Text text;
