@@ -127,6 +127,23 @@ public class BunkerManager : MonoBehaviour
         ui.Refresh();
     }
 
+    // Night page: hand out a chosen number of doses (ordinary medicine for the coughing, kits for the severe).
+    public void TreatSome(int group, int pills, int kits)
+    {
+        var g = GameState.Group(group);
+        g.ClampIll();
+        int n = Mathf.Clamp(pills, 0, Mathf.Min(g.sick, GameState.Medicine));
+        int k = Mathf.Clamp(kits, 0, Mathf.Min(g.severe, GameState.MedicalKits));
+        if (n + k <= 0) return;
+        GameState.Medicine -= n;
+        g.sick -= n;
+        GameState.MedicalKits -= k;
+        g.severe -= k;
+        g.ClampIll();
+        g.satisfaction = Mathf.Clamp(g.satisfaction + 3f * n + 5f * k, 0f, 100f);
+        ui.Refresh();
+    }
+
     // Leaves the shelter for today's scavenging trip (night map -> location -> back here).
     public void GoScavenge()
     {

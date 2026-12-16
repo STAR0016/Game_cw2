@@ -15,6 +15,7 @@ public class EventCard
     public string id;
     public int priority;            // higher = more specific, drawn first
     public bool once = true;
+    public int portraitGroup = -1;  // whose portrait the event shows: 0 family, 1 outsiders, -1 none
     public Func<bool> condition;
     public string text;
     public List<EventOption> options = new List<EventOption>();
@@ -71,6 +72,7 @@ public static class EventLibrary
             var f = GameState.Family; var o = GameState.Outsiders;
             feverGroup = f.severe > 0 && f.headcount > 0 ? f : o.severe > 0 && o.headcount > 0 ? o : null;
             if (feverGroup == null) return false;
+            card.portraitGroup = feverGroup == f ? 0 : 1;
             card.text = "One of the " + feverGroup.name.ToLower() + " is burning up. Two days of fever, and the pills did nothing. "
                       + (haveKit ? "In the corner sits the medical kit you carried back through the snow."
                                  : "Only a first aid kit or an IV drip could help, and you have neither. The clinic or the hospital might.");
@@ -118,7 +120,7 @@ public static class EventLibrary
         // --- Second wave of outsiders (the fable's core moment) ---
         var wave2 = new EventCard
         {
-            id = "wave2", priority = 3,
+            id = "wave2", priority = 3, portraitGroup = 1,
             condition = () => GameState.Day >= 5 && GameState.OutsiderWave == 1 && GameState.Family.headcount > 0,
             text = "Knocking at the door again. Four more people, half frozen, ask to come in. The people already inside go quiet and wait to see what you do."
         };
@@ -133,7 +135,7 @@ public static class EventLibrary
         // --- Theft ---
         var theft = new EventCard
         {
-            id = "theft", priority = 2,
+            id = "theft", priority = 2, portraitGroup = 1,
             condition = () => GameState.Day >= 3 && GameState.Outsiders.headcount > 0 && GameState.Outsiders.satisfaction < 45f && GameState.Food < 35,
             text = "Someone was caught with a tin of food under their coat. It's one of the newcomers. Everyone is looking at you."
         };
@@ -148,7 +150,7 @@ public static class EventLibrary
         // --- Sick outsider child, one dose of medicine ---
         var child = new EventCard
         {
-            id = "sick_child", priority = 2,
+            id = "sick_child", priority = 2, portraitGroup = 1,
             condition = () => GameState.Outsiders.sick > 0 && GameState.Medicine >= 1,
             text = "An outsider child has a fever and a bad cough. There is medicine, but not much of it."
         };
@@ -163,7 +165,7 @@ public static class EventLibrary
         // --- Delayed consequence of refusing the medicine ---
         var aftermath = new EventCard
         {
-            id = "child_aftermath", priority = 3,
+            id = "child_aftermath", priority = 3, portraitGroup = 1,
             condition = () => GameState.HasFlag("refused_child_medicine") && GameState.FlagAge("refused_child_medicine") >= 2 && GameState.Outsiders.headcount > 1,
             text = "The child's mother isn't at dinner. Her bunk is stripped, her pack is gone. Nobody will say when she left."
         };

@@ -38,6 +38,9 @@ public class GroupView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
     [Tooltip("Objects shown on the ration that is currently selected (a glow, an underline, a tick...)")]
     public GameObject[] rationSelectedMarkers = new GameObject[3];
 
+    // Lets the new HUD light up this group's name while the mouse is over the people in the picture.
+    public System.Action<bool> onHover;
+
     BunkerUI ui;
     Vector3 baseScale = Vector3.one;
     Sprite baseSprite;
@@ -76,12 +79,14 @@ public class GroupView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
     {
         if (hoverHighlight != null) hoverHighlight.SetActive(true);
         if (!invisibleHitArea) transform.localScale = baseScale * hoverScale;
+        if (onHover != null) onHover(true);
     }
 
     public void OnPointerExit(PointerEventData e)
     {
         if (hoverHighlight != null) hoverHighlight.SetActive(false);
         transform.localScale = baseScale;
+        if (onHover != null) onHover(false);
     }
 
     public void OnPointerClick(PointerEventData e)

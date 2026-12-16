@@ -44,6 +44,7 @@ public class BunkerUI : MonoBehaviour
 
     public BunkerManager Manager { get; private set; }
     DayDisplay dayDisplay;
+    ShelterSkin skin;   // the "Ember" look; when present it replaces the scene's HUD, buttons and panels
 
     // ====================== setup ======================
 
@@ -74,7 +75,21 @@ public class BunkerUI : MonoBehaviour
             dayDisplay = gameObject.AddComponent<DayDisplay>();
             dayDisplay.Init(canvas, dayText, dayWindClip, dayStampClip);
             BuildDispatch(canvas);
+
+            if (m.openingFont != null)
+            {
+                skin = gameObject.AddComponent<ShelterSkin>();
+                skin.Build(canvas, this, m, m.openingFont);
+                if (dispatchButton != null) dispatchButton.gameObject.SetActive(false);
+            }
         }
+    }
+
+    public void OpenDispatch()
+    {
+        if (card != null) card.Hide();
+        if (skin != null) skin.HideCard();
+        if (dispatchPanel != null) dispatchPanel.Open();
     }
 
     // ---- dispatch: a second button next to "Go Scavenging" and the runtime-built window ----
@@ -169,6 +184,7 @@ public class BunkerUI : MonoBehaviour
     public void SetReport(string s)
     {
         if (reportText != null) reportText.text = s;
+        if (skin != null) skin.SetReport(s);
     }
 
     public void Refresh()
@@ -191,17 +207,21 @@ public class BunkerUI : MonoBehaviour
 
         if (card != null && card.IsOpen) card.Refresh(false);
         if (debugPanel != null && debugPanel.activeSelf) RefreshDebug();
+        if (skin != null) skin.Refresh();
     }
 
     public void OpenCard(int group)
     {
-        if (card == null || Manager == null || Manager.GameOver) return;
+        if (Manager == null || Manager.GameOver) return;
+        if (skin != null) { skin.OpenCard(group); return; }
+        if (card == null) return;
         card.Open(group);
     }
 
     public void ShowEvent(EventCard c, Action onDone)
     {
         if (card != null) card.Hide();
+        if (skin != null) { skin.ShowEvent(c, onDone); return; }
         if (eventPanel != null) eventPanel.Show(c, onDone, Refresh);
         else onDone();   // no panel in the scene: skip the event instead of getting stuck
     }
@@ -210,6 +230,7 @@ public class BunkerUI : MonoBehaviour
     {
         if (card != null) card.Hide();
         if (eventPanel != null) eventPanel.Hide();
+        if (skin != null) { skin.ShowEnding(e, () => Manager.NewGame()); return; }
         if (endingPanel != null) endingPanel.Show(e);
     }
 
