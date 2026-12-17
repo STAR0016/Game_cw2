@@ -74,7 +74,13 @@ namespace CW2.Scavenge
             {
                 if (n.location != location) continue;
                 foreach (var c in containers)
-                    if (c.displayName == n.spot) { c.SetNote(n.text, n.flag, n.items, db); break; }
+                    if (c.displayName == n.spot)
+                    {
+                        // already read on an earlier trip: the note (and anything left with it) is gone
+                        if (GameState.HasFlag(n.flag)) c.MakeEmpty(db);
+                        else c.SetNote(n.text, n.flag, n.items, db);
+                        break;
+                    }
             }
         }
     }

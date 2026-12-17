@@ -42,6 +42,8 @@ public class ShelterSkin : MonoBehaviour
     CardPage cardPage;
     EndingPage endingPage;
 
+    public bool PauseAllowed { get { return !OverlayOpen && !introOpen; } }
+
     public bool OverlayOpen
     {
         get
@@ -156,7 +158,9 @@ public class ShelterSkin : MonoBehaviour
             Skin.Place(groupLabels[i].Rect, new Vector2(xs[i], 0.205f), new Vector2(0, 0.5f), Vector2.zero, new Vector2(10, 50));
         }
         teamText = Skin.Label("TeamAway", hud, font, 22, Dim, TextAnchor.UpperLeft);
-        Skin.Place(teamText.rectTransform, new Vector2(0.23f, 0.205f), new Vector2(0, 1), new Vector2(0, -34), new Vector2(700, 34));
+        teamText.horizontalOverflow = HorizontalWrapMode.Wrap;   // a long line breaks onto a second line instead of running off the screen
+        teamText.lineSpacing = 1.05f;
+        Skin.Place(teamText.rectTransform, new Vector2(0.23f, 0.205f), new Vector2(0, 1), new Vector2(0, -34), new Vector2(500, 64));
     }
 
     void BuildBottom()

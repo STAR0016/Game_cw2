@@ -21,6 +21,16 @@ public static class Tips
 
     public static void ResetAll() { seen.Clear(); skipAll = false; queue.Clear(); }
 
+    public static bool Export(System.Collections.Generic.List<string> seenOut) { seenOut.AddRange(seen); return skipAll; }
+
+    public static void Import(System.Collections.Generic.List<string> seenIn, bool skipped)
+    {
+        seen.Clear();
+        if (seenIn != null) foreach (var id in seenIn) seen.Add(id);
+        skipAll = skipped;
+        queue.Clear();
+    }
+
     public static bool IsOpen { get { return open != null; } }
     public static bool Skipped { get { return skipAll; } }
     public static bool Seen(string id) { return skipAll || seen.Contains(id); }

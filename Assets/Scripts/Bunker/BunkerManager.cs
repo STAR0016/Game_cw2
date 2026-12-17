@@ -23,6 +23,9 @@ public class BunkerManager : MonoBehaviour
     public AudioClip openingKnock;
     public AudioClip openingTypeTick;
     static bool titleShown;     // the main menu appears once per launch
+    public static BunkerManager Instance { get; private set; }
+    public static bool MenuOnLoad;      // Esc menu on the map: "Main menu" was chosen
+    public static bool RestartOnLoad;   // Esc menu on the map: "Restart" was chosen
 
     // The last scavenging result that was already turned into supplies (scene reloads must not add it twice).
     static RaidResult appliedRaid;
@@ -32,6 +35,7 @@ public class BunkerManager : MonoBehaviour
     {
         titleShown = false;
         appliedRaid = null;
+        MenuOnLoad = RestartOnLoad = false;
     }
 
     BunkerUI ui;
@@ -43,8 +47,14 @@ public class BunkerManager : MonoBehaviour
 
     void Start()
     {
+        Instance = this;
         ui = GetComponent<BunkerUI>();
         ui.Init(this);
+        PauseMenu.SetFont(openingFont);
+
+        // came back from the map through the Esc menu
+        if (MenuOnLoad) { MenuOnLoad = false; titleShown = true; ReturnToMenu(); return; }
+        if (RestartOnLoad) { RestartOnLoad = false; titleShown = true; RestartFromOpening(); return; }
 
         // The shelter scene is reloaded every time the player comes back from scavenging:
         // only start a new game the first time, otherwise carry on with the saved state.
@@ -56,7 +66,7 @@ public class BunkerManager : MonoBehaviour
                 titleShown = true;
                 StartGame(false);
                 MusicPlayer.Play(null, 0f, 0.5f);
-                TitleScreen.Show(openingFont, openingWind, PlayOpening);
+                TitleScreen.Show(openingFont, openingWind, PlayOpening, SaveGame.HasSave ? (System.Action)ContinueGame : null);
                 return;
             }
             NewGame();
@@ -65,6 +75,7 @@ public class BunkerManager : MonoBehaviour
         {
             if (!ApplyRaidResult()) ui.SetReport("Day " + GameState.Day + ". You stayed in today.");
             ui.Refresh();
+            SaveGame.Save();   // back from the map or a site: a calm moment
         }
         MusicPlayer.Play(music, musicVolume, 2.5f);
     }
@@ -88,7 +99,33 @@ public class BunkerManager : MonoBehaviour
         });
     }
 
-    // After the good ending's credits: a fresh game from the very start (opening included).
+    // Back to the main menu (after an ending, or from the Esc menu), with a fresh game set up behind it.
+    // If a run is saved, the menu offers Continue.
+    public void ReturnToMenu()
+    {
+        StartGame(false);
+        MusicPlayer.Play(null, 0f, 0.5f);
+        TitleScreen.Show(openingFont, openingWind, PlayOpening, SaveGame.HasSave ? (System.Action)ContinueGame : null);
+    }
+
+    // Continue from the main menu: the saved run comes back exactly where it was left.
+    public void ContinueGame()
+    {
+        if (!SaveGame.Load()) { PlayOpening(); return; }
+        ScavengeGame.LastResult = null;
+        appliedRaid = null;
+        report.Clear();
+        gameOver = false;
+        ui.SetReport("Day " + GameState.Day + ". You pick up where you left off.");
+        ui.Refresh();
+        MusicPlayer.Play(music, musicVolume, 2.5f);
+        ui.ShowDayBanner(GameState.Day);
+    }
+
+    // Esc may open the pause menu only at calm moments in the shelter.
+    public bool CanPause { get { return !gameOver && GameState.Started && ui != null && ui.PauseAllowed; } }
+
+    // A fresh game from the very start (opening included).
     public void RestartFromOpening()
     {
         StartGame(false);
@@ -273,12 +310,14 @@ public class BunkerManager : MonoBehaviour
         string prefix = "Day " + GameState.Day + ".";
         ui.SetReport(report.Count > 0 ? prefix + " Last night:\n" + string.Join("\n", report.ToArray()) : prefix);
         ui.Refresh();
+        SaveGame.Save();   // a new morning: the night is fully over
         ui.ShowDayBanner(GameState.Day);
     }
 
     void Finish(EndingResult e)
     {
         gameOver = true;
+        SaveGame.Delete();   // the run is over: the main menu goes back to Play
         ui.Refresh();
         ui.ShowEnding(e);
     }

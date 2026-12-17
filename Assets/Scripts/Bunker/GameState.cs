@@ -103,6 +103,18 @@ public static class GameState
     public static int FlagAge(string f) { return flags.ContainsKey(f) ? Day - flags[f] : -1; }
     public static IEnumerable<string> AllFlags { get { return flags.Keys; } }
 
+    public static void ExportFlags(List<string> names, List<int> days)
+    {
+        foreach (var kv in flags) { names.Add(kv.Key); days.Add(kv.Value); }
+    }
+
+    public static void ImportFlags(List<string> names, List<int> days)
+    {
+        flags.Clear();
+        if (names == null || days == null) return;
+        for (int i = 0; i < names.Count && i < days.Count; i++) flags[names[i]] = days[i];
+    }
+
     // Called when supplies come back to the shelter (scavenging, later dispatch).
     public static void AddSupplies(int food, int medicine, int medicalKits = 0)
     {

@@ -33,6 +33,15 @@ namespace CW2.Scavenge
         [System.NonSerialized] public string noteFlag;
         public bool HasNote => !string.IsNullOrEmpty(note);
 
+        /// <summary>Nothing here any more (the note was read on an earlier trip).</summary>
+        public void MakeEmpty(ItemDatabase db)
+        {
+            note = null;
+            noteFlag = null;
+            Contents = new Inventory(gridCols, gridRows, db);
+            RefreshGlow();
+        }
+
         /// <summary>Replaces whatever was rolled with a note, plus anything left beside it.</summary>
         public void SetNote(string text, string flag, string[] items, ItemDatabase db)
         {

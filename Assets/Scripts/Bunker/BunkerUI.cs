@@ -60,7 +60,7 @@ public class BunkerUI : MonoBehaviour
         if (eventPanel != null) eventPanel.Hide();
         if (endingPanel != null)
         {
-            endingPanel.Init(() => { endingPanel.Hide(); m.NewGame(); });
+            endingPanel.Init(() => { endingPanel.Hide(); m.ReturnToMenu(); });
             endingPanel.Hide();
         }
 
@@ -86,6 +86,7 @@ public class BunkerUI : MonoBehaviour
     }
 
     public void ShowIntro() { if (skin != null) skin.ShowIntro(); }
+    public bool PauseAllowed { get { return !BannerShowing && !DispatchOpen && (skin == null || skin.PauseAllowed); } }
     public bool BannerShowing { get { return dayDisplay != null && dayDisplay.IsShowing; } }
     public bool DispatchOpen { get { return dispatchPanel != null && dispatchPanel.IsOpen; } }
 
@@ -261,10 +262,9 @@ public class BunkerUI : MonoBehaviour
         if (eventPanel != null) eventPanel.Hide();
         if (skin != null)
         {
-            // Good ending: Continue -> credits -> Play again starts over from the opening.
-            // Every other ending: Play again goes straight back to day 1.
-            if (e.id == "good") skin.ShowEnding(e, () => EndCredits.Show(Manager.RestartFromOpening), "Continue  →");
-            else skin.ShowEnding(e, () => Manager.NewGame());
+            // Good ending: Continue -> credits -> main menu. Every other ending: "Play again" takes you to the main menu.
+            if (e.id == "good") skin.ShowEnding(e, () => EndCredits.Show(Manager.ReturnToMenu), "Continue  →");
+            else skin.ShowEnding(e, () => Manager.ReturnToMenu());
             return;
         }
         if (endingPanel != null) endingPanel.Show(e);

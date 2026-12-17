@@ -33,6 +33,21 @@ public static class EventLibrary
 
     public static void Reset() { seen.Clear(); lastId = null; }
 
+    public static void Export(List<string> seenOut, out string last, out int fever)
+    {
+        seenOut.AddRange(seen);
+        last = lastId;
+        fever = feverGroup == null ? -1 : feverGroup == GameState.Family ? 0 : 1;
+    }
+
+    public static void Import(List<string> seenIn, string last, int fever)
+    {
+        seen.Clear();
+        if (seenIn != null) foreach (var id in seenIn) seen.Add(id);
+        lastId = string.IsNullOrEmpty(last) ? null : last;
+        feverGroup = fever == 0 ? GameState.Family : fever == 1 ? GameState.Outsiders : null;
+    }
+
     static GroupData F { get { return GameState.Family; } }
     static GroupData O { get { return GameState.Outsiders; } }
     static int Day { get { return GameState.Day; } }

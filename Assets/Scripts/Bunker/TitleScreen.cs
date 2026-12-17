@@ -14,7 +14,11 @@ public class TitleScreen : MonoBehaviour
     const string FallbackBackground = "Opening/Slide2";
 
     Font menuFont;
-    Action onPlay;
+    Action onPlay, onContinue;
+    static int openCount;
+    public static bool IsOpen { get { return openCount > 0; } }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetSession() { openCount = 0; }
     AudioSource wind;
     CanvasGroup group;
     RawImage bg;
@@ -23,12 +27,14 @@ public class TitleScreen : MonoBehaviour
     bool leaving;
     float t;
 
-    public static TitleScreen Show(Font menuFont, AudioClip windClip, Action onPlay)
+    public static TitleScreen Show(Font menuFont, AudioClip windClip, Action onPlay, Action onContinue = null)
     {
         var go = new GameObject("TitleScreen");
         var s = go.AddComponent<TitleScreen>();
+        openCount++;
         s.menuFont = menuFont;
         s.onPlay = onPlay;
+        s.onContinue = onContinue;
         s.Build(windClip);
         return s;
     }
@@ -49,8 +55,9 @@ public class TitleScreen : MonoBehaviour
         var line = MenuUI.Line(canvas, new Color(ShelterSkin.Amber.r, ShelterSkin.Amber.g, ShelterSkin.Amber.b, 0.6f));
         MenuUI.Place(line.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 78), new Vector2(420, 2));
 
-        string[] labels = { "Play", "Credits", "Exit" };
-        Action[] actions = { Play, OpenCredits, Quit };
+        // With a saved run: Continue / Restart / Credits / Exit. Without: Play / Credits / Exit.
+        string[] labels = onContinue != null ? new[] { "Continue", "Restart", "Credits", "Exit" } : new[] { "Play", "Credits", "Exit" };
+        Action[] actions = onContinue != null ? new Action[] { Continue, Play, OpenCredits, Quit } : new Action[] { Play, OpenCredits, Quit };
         for (int i = 0; i < labels.Length; i++)
         {
             var b = SkinButton.Create(canvas, menuFont, labels[i], 44, actions[i]);
@@ -84,12 +91,22 @@ public class TitleScreen : MonoBehaviour
     void Play()
     {
         if (leaving || credits != null) return;
-        Tips.ResetAll();   // a new player at the stand: show every tip again
+        SaveGame.Delete();  // a new run replaces any saved one
+        Tips.ResetAll();    // a new player at the stand: show every tip again
         leaving = true;
-        StartCoroutine(Leave());
+        StartCoroutine(Leave(onPlay));
     }
 
-    IEnumerator Leave()
+    void Continue()
+    {
+        if (leaving || credits != null) return;
+        leaving = true;
+        StartCoroutine(Leave(onContinue));
+    }
+
+    void OnDestroy() { openCount = Mathf.Max(0, openCount - 1); }
+
+    IEnumerator Leave(Action then)
     {
         group.interactable = false;
         // fade to black (the opening also starts from black), not to the shelter underneath
@@ -105,7 +122,7 @@ public class TitleScreen : MonoBehaviour
             yield return null;
         }
         black.color = Color.black;
-        if (onPlay != null) onPlay();
+        if (then != null) then();
         Destroy(gameObject);
     }
 
@@ -142,7 +159,7 @@ public class CreditsPanel : MonoBehaviour
     static readonly Color InkMid = new Color(0.55f, 0.42f, 0.26f);
     static readonly Color InkBody = new Color(0.38f, 0.28f, 0.17f);
 
-    // onClose: shows an "x" in the corner. playAgain: shows a "Play again" button at the bottom instead.
+    // onClose: shows an "x" in the corner. playAgain: shows a "Play again" button at the bottom instead (it leads to the main menu).
     public static CreditsPanel Create(Transform parent, Action onClose, Action playAgain)
     {
         var root = MenuUI.Rect("Credits", parent);
@@ -253,7 +270,7 @@ public class CreditsPanel : MonoBehaviour
     }
 }
 
-// After the good ending: the ending picture behind the credits card, then "Play again" starts over from the opening.
+// After the good ending: the ending picture behind the credits card, then "Play again" goes back to the title screen.
 public class EndCredits : MonoBehaviour
 {
     public static void Show(Action playAgain)
