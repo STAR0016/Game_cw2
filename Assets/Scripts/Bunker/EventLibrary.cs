@@ -191,19 +191,54 @@ public static class EventLibrary
             if (UnityEngine.Random.value < 0.5f)
             {
                 Sat(O, 10f);
+                GameState.SetFlag("mother_found");
                 search.result = "You find her two streets away, sitting in a doorway. She lets you walk her back. The outsiders get up when you come in.";
             }
             else
             {
                 Lose(O, 1); Sat(O, 2f);
+                GameState.SetFlag("mother_lost");
                 search.result = "You search until your lantern dies. The snow has covered her tracks. The outsiders saw you go out for her, at least.";
             }
         };
         aftermath.options.Add(search);
         aftermath.options.Add(Opt("Let her go",
             "Nobody asks you to explain. The silence is its own question.",
-            () => { Lose(O, 1); Sat(O, -8f); }));
+            () => { Lose(O, 1); Sat(O, -8f); GameState.SetFlag("mother_lost"); }));
         cards.Add(aftermath);
+
+        // ---- people from the notes found while scavenging (they knock the night you read the note) ----
+
+        var ada = new EventCard
+        {
+            id = "ada", priority = 3, portraitGroup = 1,
+            condition = () => GameState.HasFlag("read_note_school") && O.headcount + F.headcount > 0,
+            text = "A woman with a teacher's satchel knocks at the door. \"I'm Ada Price, from the school. I left a note in the library. "
+                 + "I saw your smoke.\" She holds up a bag: three days of food, all she has left. \"I can cook and I can stitch a wound. "
+                 + "I won't take more than my share.\""
+        };
+        ada.options.Add(Opt("Let her in",
+            "She stamps the snow off her boots and puts her food on the shelf with yours without being asked. The outsiders make room for her.",
+            () => { O.headcount += 1; GameState.Food += 3; Sat(O, 4f); Sat(F, -2f); GameState.SetFlag("ada_in"); }));
+        ada.options.Add(Opt("Tell her there's no room",
+            "She nods as if she expected it, and walks back towards the school. The outsiders saw you send her away.",
+            () => { Sat(O, -5f); Sat(F, 1f); GameState.SetFlag("ada_refused"); }));
+        cards.Add(ada);
+
+        var blockC = new EventCard
+        {
+            id = "block_c", priority = 3, portraitGroup = 1,
+            condition = () => GameState.HasFlag("read_note_apartment") && O.headcount + F.headcount > 0,
+            text = "A man, a woman and a teenage girl are at the door. They're the family from Block C, the ones Ron's note warned about: "
+                 + "they took his food and water and never came back. \"The flats are empty now,\" the man says. \"Please. We'll pull our weight.\""
+        };
+        blockC.options.Add(Opt("Let them in",
+            "Three more people come in out of the cold. Your family has read the same note you did; they watch where the food is kept.",
+            () => { O.headcount += 3; Sat(F, -5f); Sat(O, 2f); GameState.SetFlag("block_c_in"); }));
+        blockC.options.Add(Opt("Turn them away",
+            "\"We know what you did to Ron,\" you tell them. The man starts to argue, then doesn't. They walk on down the road.",
+            () => { Sat(F, 3f); Sat(O, -3f); GameState.SetFlag("block_c_refused"); }));
+        cards.Add(blockC);
 
         // ================= reactions to the state of things (priority 2) =================
 
@@ -236,10 +271,10 @@ public static class EventLibrary
             () => { Sat(O, -15f); Sat(F, 4f); GameState.SetFlag("punished_thief"); }));
         theft.options.Add(Opt("Let it go",
             "You say nothing and take the tin back. The family stares at you, then at the floor.",
-            () => { Sat(F, -10f); Sat(O, 2f); }));
+            () => { Sat(F, -10f); Sat(O, 2f); GameState.SetFlag("forgave_thief"); }));
         theft.options.Add(Opt("Take it out of their share",
             "Their portion goes back into the stores. It's fair, and everyone knows it's fair. Nobody likes it.",
-            () => { GameState.Food += 2; Sat(O, -6f); Sat(F, 2f); }));
+            () => { GameState.Food += 2; Sat(O, -6f); Sat(F, 2f); GameState.SetFlag("docked_thief"); }));
         cards.Add(theft);
 
         // You got frostbite out there.
@@ -385,6 +420,7 @@ public static class EventLibrary
             {
                 var site = Expedition.FindSite("School");
                 if (site != null) Expedition.Send(1, 1, site);
+                GameState.SetFlag("sent_tomas");
                 LockTomorrow("Tomas is out, and someone has to keep the fire and watch the door.");
                 Sat(O, 6f);
             }));
@@ -422,13 +458,14 @@ public static class EventLibrary
         give.apply = () =>
         {
             Lose(O, 1);
+            GameState.SetFlag("gave_leaver_food");
             if (GameState.Food >= 3) { GameState.Food -= 3; Sat(O, 5f); give.result = "He shakes your hand at the door. The outsiders watch him go, and then they watch you."; }
             else { Sat(O, 1f); give.result = "You give him what little you can. He takes it without counting and walks out into the white."; }
         };
         leaving.options.Add(give);
         leaving.options.Add(Opt("He leaves with nothing",
             "He doesn't argue. He just goes. The door bangs in the wind for a long time after.",
-            () => { Lose(O, 1); Sat(O, -8f); }));
+            () => { Lose(O, 1); Sat(O, -8f); GameState.SetFlag("leaver_nothing"); }));
         leaving.options.Add(Opt("Talk him into staying",
             "He sits back down. He doesn't look convinced.",
             () => { Sat(O, 2f); GameState.SetFlag("talked_him_into_staying"); }));

@@ -75,16 +75,16 @@ namespace CW2.Scavenge.EditorTools
             var links = new[] { Ladder(p.X(1760f), 0, 1), Ladder(p.X(620f), 1, 2) };
             var containers = new[]
             {
-                C(p, "Fridge",            "fridge",        776f,  0, P("milk_carton", "potato", "canned_food", "water_bottle", "sausage", "carrots"), 1, 3, 0.10f),
-                C(p, "Kitchen Cupboards", "desk",          1024f, 0, P("canned_food", "canned_fish", "bread", "water_bottle", "instant_noodles", "honey_jar", "flour_sack"), 1, 3, 0.15f),
+                C(p, "Fridge",            "fridge",        776f,  0, P("milk_carton", "potato", "canned_food", "water_bottle", "sausage", "carrots"), 1, 2, 0.20f),
+                C(p, "Kitchen Cupboards", "desk",          1024f, 0, P("canned_fish", "bread", "water_bottle", "instant_noodles", "honey_jar", "flour_sack"), 1, 2, 0.25f),
                 C(p, "Dining Table",      "desk",          1536f, 0, P("bread", "chocolate_bar", "biscuits", "water_bottle"), 1, 1, 0.50f),
-                C(p, "Wardrobe",          "lockers",       776f,  1, P("bandage", "chocolate_bar", "first_aid_kit", "water_bottle"), 1, 2, 0.25f),
-                C(p, "Chest of Drawers",  "desk",          1048f, 1, P("pills", "pill_bottle", "chocolate_bar", "bandage"), 1, 2, 0.15f),
+                C(p, "Wardrobe",          "lockers",       776f,  1, P("bandage", "chocolate_bar", "water_bottle"), 1, 1, 0.40f),
+                C(p, "Chest of Drawers",  "desk",          1048f, 1, P("pills", "pill_bottle", "chocolate_bar", "bandage"), 1, 1, 0.35f),
                 C(p, "Sofa",              "cardboard_box", 1424f, 1, P("chocolate_bar", "pills"), 1, 1, 0.65f),
                 C(p, "Bookshelf",         "bookshelf",     1830f, 1, P("chocolate_bar", "pills"), 1, 1, 0.55f),
                 C(p, "Bed and Suitcase",  "cardboard_box", 848f,  2, P("bandage", "water_bottle", "canned_fish"), 1, 2, 0.20f),
-                C(p, "Old Trunk",         "wooden_crate",  1232f, 2, P("canned_food", "canned_fish", "potato", "first_aid_kit"), 1, 3, 0.15f),
-                C(p, "Stacked Boxes",     "cardboard_box", 1424f, 2, P("canned_food", "water_bottle", "bandage", "water_jug", "instant_noodles"), 1, 3, 0.20f),
+                C(p, "Old Trunk",         "wooden_crate",  1232f, 2, P("canned_fish", "potato", "first_aid_kit", "water_bottle"), 1, 2, 0.25f),
+                C(p, "Stacked Boxes",     "cardboard_box", 1424f, 2, P("water_bottle", "bandage", "water_jug", "instant_noodles", "biscuits"), 1, 2, 0.30f),
             };
             return BuildScene("Apartment Block", "BG_Apartment", "Scavenge_Apartment", db, floors, links, containers,
                 spawnFloor: 0, spawnX: p.X(470f), exitFloor: 0, exitX: p.X(470f), indoorMin: p.X(600f), indoorMax: p.X(2160f),
@@ -106,14 +106,14 @@ namespace CW2.Scavenge.EditorTools
             var containers = new[]
             {
                 C(p, "Shop Counter",    "desk",          944f,  0, P("chocolate_bar", "water_bottle", "biscuits"), 1, 1, 0.55f),
-                C(p, "Front Shelf",     "bookshelf",     1320f, 0, P("canned_food", "canned_fish", "instant_noodles", "biscuits"), 1, 2, 0.30f),
-                C(p, "Toppled Shelf",   "bookshelf",     1600f, 0, P("canned_fish", "bread", "canned_food", "honey_jar"), 1, 2, 0.30f),
-                C(p, "Torn Sacks",      "cardboard_box", 1780f, 0, P("potato", "flour_sack", "carrots"), 1, 2, 0.30f),
-                C(p, "Drinks Cooler",   "fridge",        2260f, 0, P("water_bottle", "milk_carton", "water_jug"), 1, 2, 0.25f),
-                C(p, "Stock Shelves",   "bookshelf",     800f,  1, P("canned_food", "canned_fish", "bread", "chocolate_bar", "instant_noodles", "biscuits", "water_bottle"), 2, 4, 0.05f),
-                C(p, "Stacked Crates",  "wooden_crate",  1144f, 1, P("potato", "canned_fish", "canned_food", "flour_sack", "sausage"), 1, 3, 0.15f),
+                C(p, "Front Shelf",     "bookshelf",     1320f, 0, P("canned_fish", "instant_noodles", "biscuits"), 1, 1, 0.45f),
+                C(p, "Toppled Shelf",   "bookshelf",     1600f, 0, P("bread", "honey_jar", "biscuits"), 1, 1, 0.45f),
+                C(p, "Torn Sacks",      "cardboard_box", 1780f, 0, P("potato", "carrots"), 1, 1, 0.50f),
+                C(p, "Drinks Cooler",   "fridge",        2260f, 0, P("water_bottle", "milk_carton"), 1, 1, 0.45f),
+                C(p, "Stock Shelves",   "bookshelf",     800f,  1, P("bread", "chocolate_bar", "instant_noodles", "biscuits", "water_bottle"), 1, 2, 0.30f),
+                C(p, "Stacked Crates",  "wooden_crate",  1144f, 1, P("potato", "carrots", "flour_sack"), 1, 1, 0.40f),
                 C(p, "Prised Cabinet",  "lockers",       1384f, 1, P("pills", "bandage", "pill_bottle"), 1, 1, 0.35f),
-                C(p, "Shopkeeper's Bed", "cardboard_box", 1780f, 1, P("water_bottle", "chocolate_bar", "water_jug", "biscuits"), 1, 2, 0.30f),
+                C(p, "Shopkeeper's Bed", "cardboard_box", 1780f, 1, P("water_bottle", "chocolate_bar", "biscuits"), 1, 1, 0.45f),
             };
             return BuildScene("Corner Store", "BG_Store", "Scavenge_Store", db, floors, links, containers,
                 spawnFloor: 0, spawnX: p.X(200f), exitFloor: 0, exitX: p.X(230f), indoorMin: p.X(504f), indoorMax: p.X(2384f),
@@ -134,14 +134,14 @@ namespace CW2.Scavenge.EditorTools
             var links = new[] { Ladder(p.X(2070f), 0, 1) };
             var containers = new[]
             {
-                C(p, "Reception Desk",   "desk",          1264f, 0, P("bandage", "pills", "chocolate_bar"), 1, 2, 0.30f),
+                C(p, "Reception Desk",   "desk",          1264f, 0, P("bandage", "pills", "chocolate_bar"), 1, 1, 0.40f),
                 C(p, "Spilled Supplies", "cardboard_box", 1696f, 0, P("canned_food", "water_bottle", "water_jug", "instant_noodles"), 1, 1, 0.40f),
-                C(p, "Medicine Cabinet", "lockers",       1856f, 0, P("pill_bottle", "pills", "syringe"), 1, 3, 0.10f),
-                C(p, "Instrument Trolley","toolbox",      952f,  1, P("syringe", "bandage"), 1, 2, 0.25f),
-                C(p, "Doctor's Desk",    "desk",          1216f, 1, P("chocolate_bar", "water_bottle", "pills", "biscuits"), 1, 2, 0.20f),
+                C(p, "Medicine Cabinet", "lockers",       1856f, 0, P("pill_bottle", "pills", "syringe"), 1, 1, 0.30f),
+                C(p, "Instrument Trolley","toolbox",      952f,  1, P("syringe", "bandage"), 1, 1, 0.50f),
+                C(p, "Doctor's Desk",    "desk",          1216f, 1, P("chocolate_bar", "water_bottle", "pills", "biscuits"), 1, 1, 0.30f),
                 C(p, "Filing Cabinet",   "lockers",       1656f, 1, P("bandage"), 1, 1, 0.70f),
-                C(p, "Medicine Fridge",  "fridge",        1824f, 1, P("pill_bottle", "syringe", "pills", "iv_drip"), 1, 3, 0.10f),
-                C(p, "First Aid Case",   "toolbox",       1990f, 1, P("first_aid_kit"), 1, 1, 0.15f),
+                C(p, "Medicine Fridge",  "fridge",        1824f, 1, P("pill_bottle", "syringe", "pills", "pills", "iv_drip"), 1, 1, 0.35f),
+                C(p, "First Aid Case",   "toolbox",       1990f, 1, P("first_aid_kit"), 1, 1, 0.70f),
             };
             return BuildScene("Clinic", "BG_Clinic", "Scavenge_Clinic", db, floors, links, containers,
                 spawnFloor: 0, spawnX: p.X(300f), exitFloor: 0, exitX: p.X(280f), indoorMin: p.X(500f), indoorMax: p.X(2270f),
@@ -165,14 +165,14 @@ namespace CW2.Scavenge.EditorTools
             {
                 C(p, "Lockers",          "lockers",       816f,  0, P("chocolate_bar", "water_bottle", "biscuits"), 1, 2, 0.30f),
                 C(p, "Serving Counter",  "desk",          1200f, 0, P("bread", "biscuits", "water_bottle"), 1, 1, 0.60f),
-                C(p, "Kitchen Shelf",    "bookshelf",     1504f, 0, P("canned_food", "canned_fish", "flour_sack", "instant_noodles", "honey_jar"), 1, 3, 0.10f),
-                C(p, "Chest Freezer",    "fridge",        1728f, 0, P("potato", "milk_carton", "sausage", "carrots"), 1, 2, 0.25f),
+                C(p, "Kitchen Shelf",    "bookshelf",     1504f, 0, P("canned_fish", "flour_sack", "instant_noodles", "honey_jar"), 1, 2, 0.15f),
+                C(p, "Chest Freezer",    "fridge",        1728f, 0, P("potato", "milk_carton", "sausage", "carrots"), 1, 1, 0.30f),
                 C(p, "Teacher's Desk",   "desk",          770f,  1, P("chocolate_bar"), 1, 1, 0.70f),
                 C(p, "Schoolbag",        "cardboard_box", 1232f, 1, P("chocolate_bar", "water_bottle", "biscuits"), 1, 1, 0.35f),
                 C(p, "Supply Cabinet",   "lockers",       1776f, 1, P("bandage", "chocolate_bar"), 1, 1, 0.55f),
-                C(p, "Nurse's Kit",      "toolbox",       2290f, 1, P("bandage", "pills"), 1, 2, 0.15f),
+                C(p, "Nurse's Kit",      "toolbox",       2290f, 1, P("bandage", "pills"), 1, 1, 0.30f),
                 C(p, "Bookshelves",      "bookshelf",     800f,  2, P("chocolate_bar"), 1, 1, 0.85f),
-                C(p, "Survivor's Pack",  "cardboard_box", 2272f, 2, P("canned_fish", "bandage", "first_aid_kit", "water_jug", "sausage"), 1, 2, 0.10f),
+                C(p, "Survivor's Pack",  "cardboard_box", 2272f, 2, P("canned_fish", "bandage", "water_jug", "sausage", "first_aid_kit"), 1, 1, 0.25f),
             };
             return BuildScene("School", "BG_School", "Scavenge_School", db, floors, links, containers,
                 spawnFloor: 0, spawnX: p.X(260f), exitFloor: 0, exitX: p.X(280f), indoorMin: p.X(520f), indoorMax: p.X(2400f),
@@ -195,18 +195,18 @@ namespace CW2.Scavenge.EditorTools
             var links = new[] { Ladder(p.X(1850f), 0, 1), Ladder(p.X(840f), 1, 2), Ladder(p.X(1860f), 2, 3) };
             var containers = new[]
             {
-                C(p, "Reception Desk",    "desk",          976f,  0, P("bandage", "pills", "biscuits"), 1, 1, 0.40f),
-                C(p, "Pharmacy Counter",  "desk",          1400f, 0, P("pills", "pill_bottle"), 1, 2, 0.25f),
-                C(p, "Pharmacy Shelves",  "bookshelf",     1660f, 0, P("pill_bottle", "pills", "syringe"), 1, 3, 0.15f),
+                C(p, "Reception Desk",    "desk",          976f,  0, P("bandage", "pills", "biscuits"), 1, 1, 0.65f),
+                C(p, "Pharmacy Counter",  "desk",          1400f, 0, P("pills", "pill_bottle"), 1, 1, 0.65f),
+                C(p, "Pharmacy Shelves",  "bookshelf",     1660f, 0, P("pill_bottle", "pills", "syringe"), 1, 1, 0.55f),
                 C(p, "Corner Cabinet",    "lockers",       1980f, 0, P("bandage", "water_bottle", "biscuits"), 1, 1, 0.45f),
-                C(p, "Glass Cabinet",     "lockers",       720f,  1, P("syringe", "pill_bottle", "bandage"), 1, 3, 0.10f),
-                C(p, "Instrument Trolley","toolbox",       1408f, 1, P("syringe", "bandage"), 1, 2, 0.20f),
-                C(p, "Supply Boxes",      "cardboard_box", 1640f, 1, P("bandage", "pills", "canned_food", "water_jug"), 1, 2, 0.20f),
-                C(p, "Bedside Cabinet",   "desk",          992f,  2, P("pills", "chocolate_bar", "water_bottle", "biscuits", "honey_jar"), 1, 2, 0.30f),
+                C(p, "Glass Cabinet",     "lockers",       720f,  1, P("syringe", "pill_bottle", "bandage"), 1, 1, 0.65f),
+                C(p, "Instrument Trolley","toolbox",       1408f, 1, P("syringe", "bandage"), 1, 1, 0.70f),
+                C(p, "Supply Boxes",      "cardboard_box", 1640f, 1, P("bandage", "canned_food", "water_jug", "biscuits"), 1, 1, 0.40f),
+                C(p, "Bedside Cabinet",   "desk",          992f,  2, P("pills", "chocolate_bar", "water_bottle", "biscuits", "honey_jar"), 1, 1, 0.35f),
                 C(p, "Ward Locker",       "lockers",       2024f, 2, P("pills", "bandage", "canned_fish"), 1, 2, 0.30f),
-                C(p, "Supply Shelves",    "bookshelf",     900f,  3, P("bandage", "pills", "pill_bottle", "syringe", "iv_drip"), 2, 4, 0.05f),
-                C(p, "First Aid Kits",    "toolbox",       1392f, 3, P("first_aid_kit", "iv_drip"), 1, 2, 0.05f),
-                C(p, "Medicine Cabinet",  "lockers",       1632f, 3, P("pill_bottle", "syringe"), 1, 2, 0.15f),
+                C(p, "Supply Shelves",    "bookshelf",     900f,  3, P("bandage", "pills", "pill_bottle", "syringe", "pills", "iv_drip"), 1, 1, 0.45f),
+                C(p, "First Aid Kits",    "toolbox",       1392f, 3, P("first_aid_kit", "iv_drip"), 1, 1, 0.45f),
+                C(p, "Medicine Cabinet",  "lockers",       1632f, 3, P("pill_bottle", "syringe"), 1, 1, 0.65f),
             };
             return BuildScene("Hospital", "BG_Hospital", "Scavenge_Hospital", db, floors, links, containers,
                 spawnFloor: 0, spawnX: p.X(600f), exitFloor: 0, exitX: p.X(600f), indoorMin: p.X(670f), indoorMax: p.X(2392f),

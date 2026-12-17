@@ -384,6 +384,103 @@ namespace CW2.Scavenge
             return $"Food  +{food}\nMedicine  +{medicine}\nMedical kits  +{kits}\n<color=#9a958a>space used  {inv.UsedCells} / {inv.Capacity}</color>\n\n{lines}";
         }
 
+        // ------------------------------------------------------------------ notes
+
+        GameObject noteRoot;
+        Text noteText;
+        static readonly Color NoteInk = new Color(0.11f, 0.13f, 0.26f);   // blue-black pen
+
+        public void ShowNote(string text)
+        {
+            if (noteRoot == null) BuildNote();
+            noteText.text = text;
+            noteRoot.SetActive(true);
+            noteRoot.transform.SetAsLastSibling();
+        }
+
+        public void HideNote()
+        {
+            if (noteRoot != null) noteRoot.SetActive(false);
+        }
+
+        void BuildNote()
+        {
+            noteRoot = new GameObject("Note", typeof(RectTransform));
+            var root = (RectTransform)noteRoot.transform;
+            root.SetParent(canvasRect, false);
+            Stretch(root);
+
+            var dim = Img(root, "Dim", white, new Color(0f, 0f, 0f, 0.62f));
+            Stretch(dim.rectTransform);
+            var close = dim.gameObject.AddComponent<Button>();
+            close.transition = Selectable.Transition.None;
+            close.onClick.AddListener(() => game.CloseNote());   // a click anywhere puts it down
+
+            var paper = Img(root, "Paper", PaperSprite(), Color.white);
+            paper.raycastTarget = false;
+            var prt = paper.rectTransform;
+            prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 0.5f);
+            prt.pivot = new Vector2(0.5f, 0.5f);
+            prt.anchoredPosition = new Vector2(0f, 30f);
+            prt.sizeDelta = new Vector2(880f, 720f);
+            prt.localEulerAngles = new Vector3(0f, 0f, -1.6f);        // dropped on the table, not lined up
+
+            noteText = Txt(prt, "Writing", handFont, 34, NoteInk, TextAnchor.UpperLeft, "");
+            var trt = noteText.rectTransform;
+            trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one;
+            trt.pivot = new Vector2(0.5f, 0.5f);
+            trt.offsetMin = new Vector2(108f, 56f);
+            trt.offsetMax = new Vector2(-64f, -62f);
+            noteText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            noteText.verticalOverflow = VerticalWrapMode.Truncate;
+            noteText.lineSpacing = 1.05f;
+            noteText.resizeTextForBestFit = true;
+            noteText.resizeTextMinSize = 22;
+            noteText.resizeTextMaxSize = 34;
+            noteText.raycastTarget = false;
+
+            var hint = Txt(root, "Hint", bodyFont, 24, InkDim, TextAnchor.MiddleCenter, "[F] or click  to put it down");
+            Place(hint.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-400f, -350f), new Vector2(800f, 40f));
+            noteRoot.SetActive(false);
+        }
+
+        // A sheet of lined paper: warm off-white with grain, faint stains, ruled lines, a margin, a fold and rough edges.
+        static Sprite PaperSprite()
+        {
+            const int w = 512, h = 420;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    float r = 0.93f, g = 0.895f, b = 0.80f;
+                    uint hsh = (uint)(x * 374761393 + y * 668265263); hsh = (hsh ^ (hsh >> 13)) * 1274126177u;
+                    float grain = (((hsh ^ (hsh >> 16)) & 255) / 255f - 0.5f) * 0.035f;
+                    float stain = Mathf.Clamp01(Mathf.PerlinNoise(x * 0.012f + 3.1f, y * 0.012f + 7.7f) - 0.55f) * 0.18f;
+                    r += grain - stain * 0.6f; g += grain - stain * 0.8f; b += grain - stain * 1.2f;
+
+                    int ry = h - 1 - y;                                                    // from the top
+                    if (ry > 64 && (ry - 64) % 24 == 0) { r -= 0.10f; g -= 0.06f; b += 0.02f; }   // ruled lines
+                    if (x == 52 || x == 53) { r += 0.02f; g -= 0.10f; b -= 0.08f; }               // margin
+                    if (Mathf.Abs(ry - h / 2) <= 1) { r -= 0.05f; g -= 0.05f; b -= 0.05f; }     // fold
+                    else if (ry - h / 2 == 2) { r += 0.03f; g += 0.03f; b += 0.03f; }
+
+                    // darker towards the edges, and a rough torn outline
+                    int edge = Mathf.Min(Mathf.Min(x, w - 1 - x), Mathf.Min(y, h - 1 - y));
+                    float shade = 1f - Mathf.Clamp01(edge / 36f);
+                    r -= shade * 0.12f; g -= shade * 0.13f; b -= shade * 0.14f;
+                    float rough = 2f + 5f * Mathf.PerlinNoise((x + y) * 0.07f, (x - y) * 0.05f);
+                    byte a = edge < rough ? (byte)0 : (byte)255;
+
+                    px[y * w + x] = new Color32((byte)(Mathf.Clamp01(r) * 255f), (byte)(Mathf.Clamp01(g) * 255f), (byte)(Mathf.Clamp01(b) * 255f), a);
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
+        }
+
         public void CloseLoot()
         {
             if (shownBackpack != null) shownBackpack.Changed -= Refresh;

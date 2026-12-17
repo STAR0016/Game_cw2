@@ -76,7 +76,7 @@ namespace CW2.Scavenge
         public Inventory Backpack { get; private set; }
         public float TimeLeft { get; private set; }
 
-        enum State { Exploring, Searching, Looting, Backpack, Finished }
+        enum State { Exploring, Searching, Looting, Backpack, Reading, Finished }
         State state = State.Exploring;
         public bool IsSearching => state == State.Searching;
         LootContainer[] containers;
@@ -92,6 +92,7 @@ namespace CW2.Scavenge
             containers = FindObjectsByType<LootContainer>();
             var rng = new System.Random(System.Environment.TickCount);
             foreach (var c in containers) c.Generate(rng, database);
+            ScavengeNotes.Apply(level.locationName, containers, database);
             raidSeconds = RaidSecondsToday(level.locationName, raidSeconds);
             TimeLeft = raidSeconds;
             ui.Init(this, database, level.locationName);
@@ -105,6 +106,12 @@ namespace CW2.Scavenge
         {
             if (state == State.Finished) return;
             if (Tips.IsOpen) return;           // a tip is up: the game is paused and keys belong to the tip
+            if (state == State.Reading)        // reading a note: the clock waits
+            {
+                var k = Keyboard.current;
+                if (k != null && (k.fKey.wasPressedThisFrame || k.escapeKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame)) CloseNote();
+                return;
+            }
 
             TimeLeft -= Time.deltaTime;
             bool warning = TimeLeft <= warningSeconds;
@@ -170,14 +177,17 @@ namespace CW2.Scavenge
 
             if (focused != null)
             {
-                bool emptied = focused.Searched && focused.Contents.IsEmpty;
+                bool noteOnly = focused.Searched && focused.HasNote && focused.Contents.IsEmpty;
+                bool emptied = focused.Searched && focused.Contents.IsEmpty && !noteOnly;
                 string text = !focused.Searched ? $"[F]  Search {focused.displayName}"
+                    : noteOnly ? "[F]  Read the note"
                     : emptied ? $"Nothing left in the {focused.displayName}"
                     : $"[F]  Open {focused.displayName}";
                 ui.ShowPrompt(focused.transform.position + Vector3.up * 2.1f, focused.icon, text);
                 if (interact && !emptied)
                 {
-                    if (focused.Searched) OpenLoot(focused);
+                    if (noteOnly) OpenNote(focused);
+                    else if (focused.Searched) OpenLoot(focused);
                     else StartSearch(focused);
                 }
             }
@@ -223,7 +233,8 @@ namespace CW2.Scavenge
                 ui.HideSearchProgress();
                 if (sfx) sfx.SetRummaging(false);
                 active.MarkSearched();
-                if (active.Contents.IsEmpty)
+                if (active.HasNote) OpenNote(active);
+                else if (active.Contents.IsEmpty)
                 {
                     ui.Toast($"The {active.displayName.ToLowerInvariant()} is empty.");
                     if (sfx) sfx.Empty();
@@ -234,6 +245,30 @@ namespace CW2.Scavenge
                 }
                 else OpenLoot(active);
             }
+        }
+
+        // A note found while searching: shown on paper, with the clock paused; anything left beside it opens after.
+        void OpenNote(LootContainer c)
+        {
+            active = c;
+            state = State.Reading;
+            player.InputLocked = true;
+            ui.HidePrompt();
+            if (sfx) sfx.OpenContainer();
+            if (!string.IsNullOrEmpty(c.noteFlag)) GameState.SetFlag(c.noteFlag);
+            ui.ShowNote(c.note);
+        }
+
+        public void CloseNote()
+        {
+            if (state != State.Reading) return;
+            ui.HideNote();
+            var c = active;
+            if (c != null && !c.Contents.IsEmpty) { OpenLoot(c); return; }
+            state = State.Exploring;
+            player.InputLocked = false;
+            if (c != null) c.RefreshGlow();
+            active = null;
         }
 
         void OpenLoot(LootContainer c)

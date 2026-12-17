@@ -26,7 +26,7 @@ namespace CW2.Scavenge
             ? Mathf.Max(1, Mathf.FloorToInt(value / (float)GameConfig.FullnessPerRation + 0.5f)) : 0;
         public string KindLabel => category == ItemCategory.Food ? "Food" : IsMedicalKit ? "Medical kit" : "Medicine";
         public string ShelterEffect => category == ItemCategory.Food ? "+" + Food + " food"
-            : IsMedicalKit ? "+1 medical kit, cures a fever that won't break" : "+1 medicine";
+            : IsMedicalKit ? "+1 medical kit (used up curing one severe fever)" : "+1 medicine";
     }
 
     [CreateAssetMenu(menuName = "CW2/Item Database", fileName = "ItemDatabase")]

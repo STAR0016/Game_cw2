@@ -27,11 +27,11 @@ public class Expedition
     // Names match the map's location names.
     public static readonly Site[] Sites =
     {
-        new Site { name = "Apartment Block", days = 1, loot = "Some food, a little medicine", foodMin = 2, foodMax = 4, medicineChance = 0.15f, kitChance = 0.03f, injuryChance = 0.10f },
-        new Site { name = "Corner Store",    days = 1, loot = "Mostly food",                  foodMin = 3, foodMax = 6, medicineChance = 0.05f, kitChance = 0f,    injuryChance = 0.10f },
-        new Site { name = "Clinic",          days = 2, loot = "Medicine, maybe a medical kit", foodMin = 1, foodMax = 2, medicineChance = 0.60f, kitChance = 0.15f, injuryChance = 0.20f },
-        new Site { name = "School",          days = 2, loot = "Food from the canteen",         foodMin = 4, foodMax = 7, medicineChance = 0.15f, kitChance = 0.05f, injuryChance = 0.20f },
-        new Site { name = "Hospital",        days = 2, loot = "Medicine and medical kits",     foodMin = 1, foodMax = 3, medicineChance = 0.80f, kitChance = 0.30f, injuryChance = 0.30f },
+        new Site { name = "Apartment Block", days = 1, loot = "Some food, a little medicine", foodMin = 1, foodMax = 3, medicineChance = 0.10f, kitChance = 0.01f, injuryChance = 0.10f },
+        new Site { name = "Corner Store",    days = 1, loot = "Mostly food",                  foodMin = 2, foodMax = 4, medicineChance = 0.03f, kitChance = 0f,    injuryChance = 0.10f },
+        new Site { name = "Clinic",          days = 2, loot = "Medicine, maybe a medical kit", foodMin = 1, foodMax = 2, medicineChance = 0.35f, kitChance = 0.04f, injuryChance = 0.20f },
+        new Site { name = "School",          days = 2, loot = "Food from the canteen",         foodMin = 3, foodMax = 5, medicineChance = 0.10f, kitChance = 0.01f, injuryChance = 0.20f },
+        new Site { name = "Hospital",        days = 2, loot = "Medicine and medical kits",     foodMin = 1, foodMax = 2, medicineChance = 0.40f, kitChance = 0.08f, injuryChance = 0.30f },
     };
 
     public const float FamilyLootScale = 0.7f;    // family: reliable but careful, bring back less
@@ -108,6 +108,10 @@ public class Expedition
             }
             if (!deserts) back++;
         }
+
+        // Tomas volunteered for the first outsider trip after he offered; the ending remembers whether he came back.
+        if (e.group == 1 && GameState.HasFlag("sent_tomas") && !GameState.HasFlag("tomas_back") && !GameState.HasFlag("tomas_gone"))
+            GameState.SetFlag(back > 0 ? "tomas_back" : "tomas_gone");
 
         if (back == 0)
         {

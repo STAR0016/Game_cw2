@@ -291,7 +291,7 @@ public class ShelterSkin : MonoBehaviour
             case 1:
                 Note(root, "Day and temperature", "Ten days to get through. It gets colder every day: the cold makes people ill and cuts your time outside.",
                      new Vector2(0, 1), new Vector2(0, 1), new Vector2(330, -40), 600);
-                Note(root, "Supplies", "One food feeds one person for a night. Medicine treats a cough; a medical kit cures a fever that won't break.",
+                Note(root, "Supplies", "One food feeds one person for a night. Medicine treats a cough. A medical kit is used up curing one severe fever.",
                      new Vector2(1, 1), new Vector2(1, 1), new Vector2(-40, -90), 640);
                 break;
             case 2:
@@ -386,8 +386,9 @@ public class ShelterSkin : MonoBehaviour
         var f = GameState.Family; var o = GameState.Outsiders;
         if (!Tips.Seen("sick") && (f.Ill > 0 || o.Ill > 0))
             Tips.Show("sick", "Someone is ill",
-                "Treat a cough with medicine at the end of the day. Leave it for two nights and it becomes a fever that won't break, "
-              + "which only a first aid kit or an IV drip can cure. The clinic and the hospital are where to look.", font);
+                "Treat a cough with medicine at the end of the day. Leave it for two nights and it becomes a severe fever, "
+              + "which only a medical kit (a first aid kit or an IV drip) can cure. Each kit is used up on one person. "
+              + "The clinic and the hospital are where to look.", font);
         else if (!Tips.Seen("cold") && DayDisplay.TemperatureOn(GameState.Day) <= -11)
             Tips.Show("cold", "It's getting colder",
                 "From here the thermometer only goes down. The colder it gets, the more easily people fall ill, the hungry first, "
@@ -1416,6 +1417,10 @@ public class EndingPage : MonoBehaviour
         body = Skin.Label("Body", c, font, 30, ShelterSkin.Cream, TextAnchor.UpperCenter);
         body.horizontalOverflow = HorizontalWrapMode.Wrap;
         body.lineSpacing = 1.2f;
+        body.resizeTextForBestFit = true;      // a long ending (afterwards + the dead) shrinks instead of running under the button
+        body.resizeTextMinSize = 20;
+        body.resizeTextMaxSize = 30;
+        body.verticalOverflow = VerticalWrapMode.Truncate;
         Skin.Place(body.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -330), new Vector2(1200, 560));
         again = SkinButton.Create(c, font, "Play again  →", 36, () => { if (restart != null) restart(); }, ShelterSkin.Amber);
         Skin.Place(again.Rect, new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(0, 90), new Vector2(10, 54));
@@ -1442,9 +1447,28 @@ public class EndingPage : MonoBehaviour
         else
         {
             picture.gameObject.SetActive(false);
-            SetDarken(0.88f);
-            SetContent(1f);
+            reveal = StartCoroutine(FadeToBlack());
         }
+    }
+
+    // Bittersweet and bad endings: the house fades out to black, then the words come up. It is over.
+    IEnumerator FadeToBlack()
+    {
+        skip = false;
+        SetContent(0f);
+        float t = 0f;
+        const float fade = 1.6f, words = 1.2f;
+        while (t < fade + words)
+        {
+            t += Time.unscaledDeltaTime;
+            if (skip) t = fade + words;
+            SetDarken(Mathf.Lerp(0.55f, 1f, Mathf.SmoothStep(0f, 1f, t / fade)));
+            SetContent(Mathf.Clamp01((t - fade) / words));
+            yield return null;
+        }
+        SetDarken(1f);
+        SetContent(1f);
+        reveal = null;
     }
 
     public void Hide()

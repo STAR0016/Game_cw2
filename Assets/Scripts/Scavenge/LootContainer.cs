@@ -28,6 +28,21 @@ namespace CW2.Scavenge
         public Inventory Contents { get; private set; }
         public bool Searched { get; private set; }
 
+        // A handwritten note left here (set at runtime by ScavengeNotes; not saved in the scene).
+        [System.NonSerialized] public string note;
+        [System.NonSerialized] public string noteFlag;
+        public bool HasNote => !string.IsNullOrEmpty(note);
+
+        /// <summary>Replaces whatever was rolled with a note, plus anything left beside it.</summary>
+        public void SetNote(string text, string flag, string[] items, ItemDatabase db)
+        {
+            note = text;
+            noteFlag = flag;
+            Contents = new Inventory(gridCols, gridRows, db);
+            if (items != null) foreach (var id in items) Contents.Add(id, 1);
+            RefreshGlow();
+        }
+
         bool highlighted;
 
         public void Generate(System.Random rng, ItemDatabase db)

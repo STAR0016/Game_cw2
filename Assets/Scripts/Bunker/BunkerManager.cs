@@ -210,6 +210,31 @@ public class BunkerManager : MonoBehaviour
         Finish(FinalJudgment());
     }
 
+    // Test shortcuts (F1 panel open): F4 Thaw, F5 Full House Cold Hearth, F6 The Wild Goats, F7 the collapses in turn.
+    int debugCollapse;
+
+    public void DebugEnding(int which)
+    {
+        if (gameOver) return;
+        var fam = GameState.Family; var outs = GameState.Outsiders;
+        fam.headcount = Mathf.Max(1, fam.headcount); outs.headcount = Mathf.Max(1, outs.headcount);
+        fam.lowSatDays = outs.lowSatDays = 0;
+        float hi = 95f, lo = 20f;
+        switch (which)
+        {
+            case 4: fam.satisfaction = hi; outs.satisfaction = lo; Finish(FinalJudgment()); return;
+            case 5: fam.satisfaction = lo; outs.satisfaction = hi; Finish(FinalJudgment()); return;
+            case 6: fam.satisfaction = lo; outs.satisfaction = lo; Finish(FinalJudgment()); return;
+        }
+        // F7: Nobody Left, The Door Opens From Inside, The Family Walks Out, in turn
+        int k = debugCollapse++ % 3;
+        if (k == 0) { fam.headcount = 0; outs.headcount = 0; GameState.Away = null; }
+        else if (k == 1) { outs.lowSatDays = GameConfig.LowDaysToFail; }
+        else { fam.lowSatDays = GameConfig.LowDaysToFail; }
+        var e = CheckBlizzardFail();
+        if (e != null) Finish(e);
+    }
+
     // ---------------- the night ----------------
 
     public void EndDay()
@@ -397,7 +422,8 @@ public class BunkerManager : MonoBehaviour
         // If both break on the same day, the outsiders' revolt wins.
         if (oFail)
             return Make("rebellion", "The Door Opens From Inside", "Bad",
-                "In the dark hours the newcomers moved together. Nobody woke who might have stopped them. They took everything and were gone before the snow settled.");
+                "In the dark hours the newcomers moved together. Nobody woke who might have stopped them. They took everything and were gone before the snow settled.\n\n"
+              + "Your family wakes to empty shelves and a storm with days left to run.");
 
         if (fFail)
             return Make("family_leaves", "The Family Walks Out", "Bad",
@@ -419,25 +445,136 @@ public class BunkerManager : MonoBehaviour
 
         if (!fh && !oh)
             return Make("fable", "The Wild Goats", "Bad",
-                "The snow stops. By midday the outsiders are at the door with their packs. Your family watches from the corner, and nobody tries to stop either group.\n\n\"You treated them like that,\" one of the outsiders says. \"One day new people will come, and you'll do the same to us.\"" + favor);
+                "The snow stops. By midday the outsiders are at the door with their packs. Your family watches from the corner, and nobody tries to stop them.\n\n"
+              + "\"We saw how you treated your own,\" one of the outsiders says on the way out. \"One day new people will come, and you'll do the same to us.\"\n\n"
+              + "Your family leaves the next morning for your wife's sister, without you. You are alone in a house built for fifteen." + favor);
 
         if (fh && !oh)
             return Make("outsiders_leave", "Thaw", "Mixed",
-                "Your family still trusts you. But when the snow stops, the outsiders shoulder their packs and walk away without turning around." + favor);
+                "Your family is still beside you, and they still believe in you.\n\n"
+              + "The outsiders pack in silence. At the door the oldest of them looks back once. \"You kept your own alive,\" she says. "
+              + "\"Just don't ask us to call it fair.\" They walk out into the melt and don't turn around." + favor);
 
         if (!fh && oh)
             return Make("home_gone_cold", "Full House, Cold Hearth", "Mixed",
-                "The outsiders stay, grateful for the shelter. But your family sets their bowls down without looking at you. The house is full, and it no longer feels like home.");
+                "The outsiders stay. They are grateful, and they say so often.\n\n"
+              + "Your family sets their bowls down without looking at you. Your wife sleeps beside your son now, not beside you. "
+              + "You fed strangers while your own went hungry, and nobody in this house will ever say it out loud.\n\n"
+              + "The house is full. It no longer feels like home.");
 
         return Make("good", "Spring", "Good",
             "The snow stops and nobody leaves. Everyone who is still here steps outside together and squints at the grey sky. You made it through the winter.");
     }
 
+    // "Afterwards": what became of the people your choices touched, at most three lines, most important first.
+    string Afterwards()
+    {
+        var lines = new List<string>();
+        var outs = GameState.Outsiders;
+
+        if (GameState.HasFlag("took_in_wave2"))
+            lines.Add("The four you let in on the fifth night stayed until the roads opened. The grandmother taught your son to knit, and the two men rebuilt the roof before they left.");
+        else if (GameState.HasFlag("took_in_some"))
+            lines.Add("The grandmother and the boy you let in on the fifth night lived to see the thaw. The two men you left outside were never seen again.");
+        else if (GameState.HasFlag("turned_away_wave2"))
+            lines.Add("In spring, the four you turned away on the fifth night were found under the snow by the road. They hadn't made it a mile from your door.");
+
+        if (GameState.HasFlag("treated_outsider_child"))
+            lines.Add("The boy you gave the medicine to was the first one out into the snow when it stopped. His mother never forgot whose pills those were.");
+        else if (GameState.HasFlag("mother_found"))
+            lines.Add("The mother you went out into the snow for stayed. She never mentioned the medicine again, and neither did you.");
+        else if (GameState.HasFlag("mother_lost"))
+            lines.Add("The mother who walked out after you refused her child medicine was never found. The child asked about her every night.");
+
+        if (GameState.HasFlag("ada_in"))
+            lines.Add("Ada, the teacher from the school, stayed on after the thaw. By summer she was teaching the children at your kitchen table.");
+        else if (GameState.HasFlag("ada_refused"))
+            lines.Add("Nobody went back to the school library. Ada's note is probably still on the shelf.");
+
+        if (GameState.HasFlag("block_c_in"))
+            lines.Add(outs.satisfaction >= GameConfig.TrustingFrom
+                ? "The Block C family surprised everyone: they stayed to help dig the road out, and left with only what they had brought."
+                : "The Block C family left the morning the roads opened, with a week of your food. Ron had warned you.");
+        else if (GameState.HasFlag("block_c_refused"))
+            lines.Add("The Block C family went knocking further down the road. You never found out who opened the door to them.");
+
+        if (GameState.HasFlag("tomas_back"))
+            lines.Add("Tomas came back from the school with a full pack, and he never let anyone forget that you had trusted him.");
+        else if (GameState.HasFlag("tomas_gone"))
+            lines.Add("Tomas never came back. In spring a trader said he had seen a broad man heading south with a full pack.");
+
+        if (GameState.HasFlag("punished_thief"))
+            lines.Add("The man you shamed in front of everyone left the day the roads opened. He didn't say goodbye.");
+        else if (GameState.HasFlag("forgave_thief"))
+            lines.Add("The man you caught stealing that night was the one who carried your father to the road when the snow stopped.");
+        else if (GameState.HasFlag("docked_thief"))
+            lines.Add("The man you docked a ration never stole again. He never thanked you either.");
+
+        if (GameState.HasFlag("gave_leaver_food"))
+            lines.Add("The old man you sent off with food reached the coast. His letter came in May.");
+        else if (GameState.HasFlag("leaver_nothing"))
+            lines.Add("Nobody heard from the old man who walked out with nothing.");
+
+        if (lines.Count == 0) return "";
+        if (lines.Count > 3) lines.RemoveRange(3, lines.Count - 3);
+        return "\n\n" + string.Join("\n", lines.ToArray());
+    }
+
+    // What the winter cost, told in a sentence rather than a list: gentle in the good ending, heavy in the bad ones.
+    static string Losses(string id)
+    {
+        int fam = 0, outs = 0;
+        foreach (var d in GameState.Deaths)
+        {
+            if (d.Contains("of the family")) fam++;
+            else outs++;
+        }
+        int total = fam + outs;
+        string who = Who(fam, outs);
+        string Who1 = who.Length > 0 ? char.ToUpper(who[0]) + who.Substring(1) : who;
+        string lie = total == 1 ? "lies" : "lie";
+
+        switch (id)
+        {
+            case "good":
+                return total == 0 ? "\n\nNobody died."
+                    : "\n\nNot everyone made it. You buried " + who + " behind the house before the ground thawed, and every winter you will remember them.";
+            case "outsiders_leave":
+                return total == 0 ? "\n\nNobody died under your roof. Nobody knows how far the outsiders got."
+                    : "\n\nIt cost you. " + Who1 + " didn't live to see the thaw, and nobody knows how far the outsiders got.";
+            case "home_gone_cold":
+                return total == 0 ? "\n\nNobody died. It doesn't feel like anyone was saved, either."
+                    : "\n\nIt cost you. " + Who1 + " didn't live to see the thaw, and the ones who did no longer feel like a family.";
+            case "fable":
+                return total == 0 ? "\n\nNobody died in the house. There is nobody left in it to die."
+                    : "\n\n" + Who1 + " died before the snow stopped. Everyone who lived has gone their own way.";
+            case "rebellion":
+                return total == 0 ? "\n\nWith nothing left on the shelves, your family won't outlast the storm."
+                    : "\n\n" + Who1 + " already " + lie + " under the snow. With nothing left on the shelves, the rest of your family won't outlast the storm.";
+            case "family_leaves":
+                return total == 0 ? "\n\nYou are left with the outsiders, empty shelves and a storm that isn't finished with you."
+                    : "\n\n" + Who1 + " already " + lie + " under the snow. You are left with the outsiders, empty shelves and a storm that isn't finished with you.";
+        }
+        return "";   // "Nobody Left" already says it all
+    }
+
+    // "one of the family and two of the outsiders"
+    static string Who(int fam, int outs)
+    {
+        string f = fam == 0 ? "" : CountWord(fam) + " of the family";
+        string o = outs == 0 ? "" : CountWord(outs) + " of the outsiders";
+        return f.Length > 0 && o.Length > 0 ? f + " and " + o : f + o;
+    }
+
+    static string CountWord(int n)
+    {
+        string[] w = { "none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve" };
+        return n < w.Length ? w[n] : n.ToString();
+    }
+
     EndingResult Make(string id, string title, string tier, string body)
     {
-        string deaths;
-        if (GameState.Deaths.Count == 0) deaths = "\n\nNobody died.";
-        else deaths = "\n\nWe lost:\n" + string.Join("\n", GameState.Deaths.ToArray());
-        return new EndingResult { id = id, title = title, tier = tier, body = body + deaths };
+        string deaths = Losses(id);
+        return new EndingResult { id = id, title = title, tier = tier, body = body + Afterwards() + deaths };
     }
 }

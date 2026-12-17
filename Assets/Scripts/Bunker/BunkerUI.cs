@@ -171,6 +171,18 @@ public class BunkerUI : MonoBehaviour
 #endif
     }
 
+    static bool FPressed(int n)
+    {
+#if ENABLE_INPUT_SYSTEM
+        var k = Keyboard.current;
+        if (k == null) return false;
+        return n == 4 ? k.f4Key.wasPressedThisFrame : n == 5 ? k.f5Key.wasPressedThisFrame
+             : n == 6 ? k.f6Key.wasPressedThisFrame : n == 7 && k.f7Key.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.F1 + (n - 1));
+#endif
+    }
+
     static bool F3Pressed()
     {
 #if ENABLE_INPUT_SYSTEM
@@ -183,6 +195,7 @@ public class BunkerUI : MonoBehaviour
     void Update()
     {
         if (Manager == null) return;
+        if (!Application.isEditor) return;   // the debug panel and its shortcuts (F1-F7) only exist in the Unity editor, never in a build
         if (F1Pressed())
         {
             if (skin != null) skin.ToggleDebug();
@@ -191,6 +204,8 @@ public class BunkerUI : MonoBehaviour
         }
         if (F2Pressed() && DebugVisible) Manager.DebugAddFood();
         if (F3Pressed() && DebugVisible) Manager.DebugGoodEnding();
+        for (int n = 4; n <= 7; n++)
+            if (DebugVisible && FPressed(n)) Manager.DebugEnding(n);
     }
 
     // ====================== called by BunkerManager ======================
@@ -263,7 +278,7 @@ public class BunkerUI : MonoBehaviour
     {
         if (debugText == null && skin == null) return;
         var sb = new StringBuilder();
-        sb.AppendLine("DEBUG  (F1 hide, F2 +15 food +1 medicine, F3 jump to the good ending)");
+        sb.AppendLine("DEBUG  (F1 hide, F2 +15 food +1 medicine, F3 good ending, F4 Thaw, F5 Full House Cold Hearth, F6 The Wild Goats, F7 collapses in turn)");
         sb.AppendLine("Day " + GameState.Day + "/" + GameConfig.TotalDays + "   Food " + GameState.Food + "  Med " + GameState.Medicine + "  Kits " + GameState.MedicalKits);
         for (int i = 0; i < 2; i++)
         {
