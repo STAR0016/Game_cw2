@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// One saved run on disk (save.json in the player's data folder). Written at calm moments only:
+// One saved run, kept in memory only: it lasts while the game is running (Esc -> Main Menu -> Continue)
+// and is gone as soon as the game is closed, so every launch starts completely fresh. Written at calm moments only:
 // the start of each day, on coming back from scavenging, and when the player goes back to the main menu.
 // Never in the middle of a night (rations settled but the day not yet over), so a loaded run can't settle twice.
 public static class SaveGame
@@ -67,17 +68,25 @@ public static class SaveGame
         public bool tipsSkipped;
     }
 
-    static string Path { get { return System.IO.Path.Combine(Application.persistentDataPath, "save.json"); } }
+    static string saved;   // the saved run as JSON; null = no save
 
-    public static bool HasSave
+    // A new launch (or a new play session in the editor) never sees an old run. Earlier builds wrote save.json
+    // to the player's data folder; that file is removed so it can't linger on the computer either.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetSession()
     {
-        get { try { return File.Exists(Path); } catch { return false; } }
+        saved = null;
+        try
+        {
+            string old = Path.Combine(Application.persistentDataPath, "save.json");
+            if (File.Exists(old)) File.Delete(old);
+        }
+        catch (Exception e) { Debug.LogWarning("Save: could not remove the old save file: " + e.Message); }
     }
 
-    public static void Delete()
-    {
-        try { if (File.Exists(Path)) File.Delete(Path); } catch (Exception e) { Debug.LogWarning("Save: could not delete: " + e.Message); }
-    }
+    public static bool HasSave { get { return saved != null; } }
+
+    public static void Delete() { saved = null; }
 
     public static void Save()
     {
@@ -101,19 +110,15 @@ public static class SaveGame
         EventLibrary.Export(d.eventsSeen, out d.lastEvent, out d.feverGroup);
         d.tipsSkipped = Tips.Export(d.tipsSeen);
 
-        try { File.WriteAllText(Path, JsonUtility.ToJson(d)); }
-        catch (Exception e) { Debug.LogWarning("Save: could not write: " + e.Message); }
+        saved = JsonUtility.ToJson(d);
     }
 
     /// <summary>Puts the saved run back into GameState. False if there is no usable save.</summary>
     public static bool Load()
     {
+        if (saved == null) return false;
         Data d;
-        try
-        {
-            if (!File.Exists(Path)) return false;
-            d = JsonUtility.FromJson<Data>(File.ReadAllText(Path));
-        }
+        try { d = JsonUtility.FromJson<Data>(saved); }
         catch (Exception e) { Debug.LogWarning("Save: could not read: " + e.Message); return false; }
         if (d == null || d.family == null || d.outsiders == null || d.day < 1) return false;
 
