@@ -48,7 +48,7 @@ namespace CW2.Scavenge
             return fallback;
         }
         public float warningSeconds = 30f;
-        public float searchSeconds = 2.5f;
+        public float searchSeconds = 3.5f;
         public int backpackCols = 4;
         public int backpackRows = 2;
 
