@@ -12,7 +12,7 @@ namespace CW2.Scavenge
         public float secondsUsed;
         public List<ItemStack> items = new List<ItemStack>();
         public List<ItemStack> lost = new List<ItemStack>();
-        public float totalFullness;   // sum of the kept food items' fullness values
+        public float totalFullness;   // kept food, in fullness (each item's Food x FullnessPerRation, so it divides exactly)
         public int medicineItems;     // number of kept ordinary (1-cell) medicine items
         public int bigMedicineItems;  // number of kept big (multi-cell) medicine items: first aid kit, IV drip
     }
@@ -34,18 +34,39 @@ namespace CW2.Scavenge
         [Header("Rules")]
         public float raidSeconds = 270f;   // overridden by RaidSecondsFor (one table for the map and the scenes)
 
-        // Daylight on site: the near places (back in a day when you send a team) give 3:00, the far ones 2:30.
+        // Daylight on site follows the size of the building (floors, ladders and search spots), about 1.3x
+        // the fastest possible full sweep, so a good run searches most of it but rarely all of it.
         public static float RaidSecondsFor(string location, float fallback)
         {
             switch (location)
             {
-                case "Apartment Block":
-                case "Corner Store": return 180f;
-                case "Clinic":
-                case "School":
-                case "Hospital": return 150f;
+                case "Clinic":          return 90f;    // 2 floors,  8 spots
+                case "Corner Store":    return 100f;   // 2 floors,  9 spots
+                case "Apartment Block": return 120f;   // 3 floors, 10 spots
+                case "School":          return 140f;   // 3 floors, 10 spots, long corridors
+                case "Hospital":        return 170f;   // 4 floors, 12 spots
             }
             return fallback;
+        }
+
+        // How much of the daylight the cold takes today: none at -2C, up to 20% at -30C.
+        public static float ColdFraction()
+        {
+            if (!GameState.Started) return 0f;
+            float t = DayDisplay.TemperatureOn(GameState.Day);
+            return 0.2f * Mathf.Clamp01((-t - 2f) / 28f);
+        }
+
+        // The cold's share for one place, in seconds, rounded to 5 so it reads cleanly on the map.
+        public static int ColdPenaltySeconds(string location, float fallback)
+        {
+            return Mathf.RoundToInt(RaidSecondsFor(location, fallback) * ColdFraction() / 5f) * 5;
+        }
+
+        // What you actually get today: the place's daylight minus the cold.
+        public static float RaidSecondsToday(string location, float fallback)
+        {
+            return Mathf.Max(45f, RaidSecondsFor(location, fallback) - ColdPenaltySeconds(location, fallback));
         }
         public float warningSeconds = 30f;
         public float searchSeconds = 3.5f;
@@ -71,7 +92,7 @@ namespace CW2.Scavenge
             containers = FindObjectsByType<LootContainer>();
             var rng = new System.Random(System.Environment.TickCount);
             foreach (var c in containers) c.Generate(rng, database);
-            raidSeconds = RaidSecondsFor(level.locationName, raidSeconds);
+            raidSeconds = RaidSecondsToday(level.locationName, raidSeconds);
             TimeLeft = raidSeconds;
             ui.Init(this, database, level.locationName);
             Tips.Show("scav_controls", "Out in the snow",
@@ -96,7 +117,7 @@ namespace CW2.Scavenge
                     if (sfx) sfx.LastMinute();
                     Tips.Show("scav_dark", "It's getting dark",
                         "Get back to the broken wall on the left of the ground floor and press F. If the dark catches you out here, "
-                      + "you'll drop half of what you're carrying on the way home.", ui.bodyFont);
+                      + "you'll drop half of what you're carrying on the way home, and spend tomorrow in bed with a fever.", ui.bodyFont);
                 }
                 int s = Mathf.CeilToInt(TimeLeft);
                 if (s != lastTickSecond) { lastTickSecond = s; if (sfx) sfx.Tick(); }
@@ -330,7 +351,7 @@ namespace CW2.Scavenge
                         if (def.width * def.height > 1) result.bigMedicineItems += kept;
                         else result.medicineItems += kept;
                     }
-                    else if (def != null) result.totalFullness += def.value * kept;
+                    else if (def != null) result.totalFullness += def.Food * GameConfig.FullnessPerRation * kept;
                 }
                 if (s.count - kept > 0) result.lost.Add(new ItemStack(s.id, s.count - kept));
             }

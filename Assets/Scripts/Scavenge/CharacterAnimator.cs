@@ -20,7 +20,7 @@ namespace CW2.Scavenge
 
         [Header("Ladder")]
         [Tooltip("How fast he goes up/down a ladder (units per second). One floor is about 3.9 units.")]
-        public float climbSpeed = 1.7f;
+        public float climbSpeed = 1.4f;
         [Tooltip("Height covered by one full left+right cycle of the climb clip. Smaller = more, shorter steps.")]
         public float climbCycleHeight = 1.9f;
         [Tooltip("Same for the way down (Climbing Down clip).")]

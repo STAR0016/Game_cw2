@@ -164,7 +164,7 @@ public class ShelterSkin : MonoBehaviour
         scavengeBtn = SkinButton.Create(hud, font, "Go scavenging", 32, () => mgr.GoScavenge());
         Skin.Place(scavengeBtn.Rect, new Vector2(0, 0), new Vector2(0, 0), new Vector2(56, 50), new Vector2(10, 50));
         dispatchBtn = SkinButton.Create(hud, font, "Send a team", 32, () => ui.OpenDispatch());
-        Skin.Place(dispatchBtn.Rect, new Vector2(0, 0), new Vector2(0, 0), new Vector2(380, 50), new Vector2(10, 50));
+        Skin.Place(dispatchBtn.Rect, new Vector2(0, 0), new Vector2(0, 0), new Vector2(56, 120), new Vector2(10, 50));   // stacked above Go scavenging, so neither label can run into the other
         endDayBtn = SkinButton.Create(hud, font, "End the day  →", 38, OpenNight, Amber);
         Skin.Place(endDayBtn.Rect, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-56, 50), new Vector2(10, 56));
     }
@@ -289,7 +289,7 @@ public class ShelterSkin : MonoBehaviour
         switch (introStep)
         {
             case 1:
-                Note(root, "Day and temperature", "Ten days to get through. It gets colder every day, and the cold makes people ill.",
+                Note(root, "Day and temperature", "Ten days to get through. It gets colder every day: the cold makes people ill and cuts your time outside.",
                      new Vector2(0, 1), new Vector2(0, 1), new Vector2(330, -40), 600);
                 Note(root, "Supplies", "One food feeds one person for a night. Medicine treats a cough; a medical kit cures a fever that won't break.",
                      new Vector2(1, 1), new Vector2(1, 1), new Vector2(-40, -90), 640);
@@ -301,10 +301,10 @@ public class ShelterSkin : MonoBehaviour
                      new Vector2(0.70f, 0.205f), new Vector2(0, 0), new Vector2(-20, 70), 520);
                 break;
             case 3:
-                Note(root, "Go scavenging", "Go out yourself: pick a place on the map and search it before dark. Once a day.",
-                     new Vector2(0, 0), new Vector2(0, 0), new Vector2(36, 120), 320);
-                Note(root, "Send a team", "Send one or two people out on their own. They come back a day or two later.",
-                     new Vector2(0, 0), new Vector2(0, 0), new Vector2(380, 120), 480);
+                // one note for the two stacked buttons, in the same order as on screen
+                Note(root, "Send a team", "Send one or two people out on their own. They come back a day or two later.\n"
+                     + "<color=#EEB46E>Go scavenging</color>\nGo out yourself: pick a place on the map and search it before dark. Once a day.",
+                     new Vector2(0, 0), new Vector2(0, 0), new Vector2(36, 190), 380);
                 break;
             case 4:
                 Note(root, "End the day", "Decide who eats and who gets medicine tonight, then sleep. Every night brings something.",
@@ -390,7 +390,8 @@ public class ShelterSkin : MonoBehaviour
               + "which only a first aid kit or an IV drip can cure. The clinic and the hospital are where to look.", font);
         else if (!Tips.Seen("cold") && DayDisplay.TemperatureOn(GameState.Day) <= -11)
             Tips.Show("cold", "It's getting colder",
-                "From here the thermometer only goes down. The colder it gets, the more easily people fall ill, and the hungry fall ill first.", font);
+                "From here the thermometer only goes down. The colder it gets, the more easily people fall ill, the hungry first, "
+              + "and the less daylight you'll have out scavenging.", font);
         else if (!Tips.Seen("trust") && (GroupView.IsWarning(f) || GroupView.IsWarning(o)))
             Tips.Show("trust", "Something's wrong",
                 "A ! next to a group means they're struggling: hungry, or losing faith in you. Leave them like that for a couple of nights "

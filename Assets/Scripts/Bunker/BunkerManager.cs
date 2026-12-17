@@ -116,7 +116,13 @@ public class BunkerManager : MonoBehaviour
         if (r == null || r == appliedRaid) return false;
         appliedRaid = r;
 
-        if (!r.escaped) GameState.SetFlag("caught_out");   // the frostbite event looks for this
+        if (!r.escaped)
+        {
+            GameState.SetFlag("caught_out");   // the frostbite event looks for this
+            // caught by the dark: the protagonist spends tomorrow in bed with a fever
+            GameState.LockedDay = GameState.Day + 1;
+            GameState.LockReason = "You're in bed with a fever after getting caught out in the dark.";
+        }
         int food = Mathf.RoundToInt(r.totalFullness / GameConfig.FullnessPerRation);
         int medicine = r.medicineItems * GameConfig.MedicinePerItem;
         int kits = r.bigMedicineItems;
@@ -124,7 +130,7 @@ public class BunkerManager : MonoBehaviour
 
         string head = r.escaped
             ? "You made it back from the " + r.location + "."
-            : "You were caught out after dark at the " + r.location + " and dropped half of what you carried.";
+            : "You were caught out after dark at the " + r.location + " and dropped half of what you carried. You've caught a fever: tomorrow you stay in bed.";
         ui.SetReport("Day " + GameState.Day + ". " + head + "\nBrought back: " + food + " food, " + medicine + " medicine"
                      + (kits > 0 ? ", " + kits + " medical kit" + (kits > 1 ? "s" : "") : "") + ".");
         return true;

@@ -370,17 +370,18 @@ namespace CW2.Scavenge
                 if (!counts.ContainsKey(it.id)) { counts[it.id] = 0; order.Add(it.id); }
                 counts[it.id] += it.count;
             }
-            int food = 0, health = 0;
+            int food = 0, medicine = 0, kits = 0;
             var lines = new System.Text.StringBuilder();
             foreach (var id in order)
             {
                 var def = db.Get(id);
                 if (def == null) continue;
-                if (def.category == ItemCategory.Food) food += def.value * counts[id];
-                else health += def.value * counts[id];
+                if (def.category == ItemCategory.Food) food += def.Food * counts[id];
+                else if (def.IsMedicalKit) kits += counts[id];
+                else medicine += counts[id];
                 lines.Append(def.displayName).Append("  x").Append(counts[id]).Append('\n');
             }
-            return $"Fullness  +{food}\nHealth  +{health}\n<color=#9a958a>space used  {inv.UsedCells} / {inv.Capacity}</color>\n\n{lines}";
+            return $"Food  +{food}\nMedicine  +{medicine}\nMedical kits  +{kits}\n<color=#9a958a>space used  {inv.UsedCells} / {inv.Capacity}</color>\n\n{lines}";
         }
 
         public void CloseLoot()
@@ -437,8 +438,7 @@ namespace CW2.Scavenge
             var s = inv.items[v.index];
             var def = db.Get(s.id);
             if (def == null) return;
-            string effect = def.category == ItemCategory.Food ? $"+{def.value} fullness" : $"+{def.value} health";
-            tooltipText.text = $"{def.displayName}\n<color=#9a958a>{def.category}  ·  {effect}  ·  {def.width}x{def.height}</color>";
+            tooltipText.text = $"{def.displayName}\n<color=#9a958a>{def.KindLabel}  ·  {def.ShelterEffect}  ·  {def.width}x{def.height}</color>";
         }
 
         internal void SlotDoubleClick(SlotView v)
@@ -461,19 +461,17 @@ namespace CW2.Scavenge
             string title = r.escaped ? "BACK AT THE SHELTER" : "CAUGHT OUT AFTER DARK";
             string sub = r.escaped
                 ? $"You made it back from the {r.location.ToLowerInvariant()}."
-                : "The storm closed in. You dropped half of what you carried while running home.";
+                : "The storm closed in. You dropped half of what you carried, and the cold has given you a fever.";
             var t = Txt(root, "Title", titleFont, 110, r.escaped ? Ink : Warn, TextAnchor.MiddleCenter, title);
             Place(t.rectTransform, new Vector2(0.5f, 1), new Vector2(-900, -120), new Vector2(1800, 130));
             var st = Txt(root, "Sub", handFont, 40, InkDim, TextAnchor.MiddleCenter, sub);
             Place(st.rectTransform, new Vector2(0.5f, 1), new Vector2(-900, -250), new Vector2(1800, 60));
 
-            int food = 0, meds = 0;
             int i = 0;
             foreach (var s in r.items)
             {
                 var def = db.Get(s.id);
                 if (def == null) continue;
-                if (def.category == ItemCategory.Food) food += def.value * s.count; else meds += def.value * s.count;
                 var slot = Img(root, "Item", white, SlotBg);
                 float x = -((Mathf.Min(r.items.Count, 8) * 132f) - 14f) / 2f + (i % 8) * 132f;
                 Place(slot.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(x, 110 - (i / 8) * 132f), new Vector2(118, 118));

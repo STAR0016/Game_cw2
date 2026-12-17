@@ -1618,7 +1618,7 @@ MonoBehaviour:
   model: {fileID: 832490149}
   walkAnimSpeed: 1.8
   climbAnimSpeed: 2
-  climbSpeed: 1.7
+  climbSpeed: 1.4
   climbCycleHeight: 1.9
   climbDownCycleHeight: 1.9
   climbDownYaw: 180

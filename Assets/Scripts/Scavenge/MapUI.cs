@@ -98,7 +98,11 @@ namespace CW2.Scavenge
             Place(title.rectTransform, new Vector2(0, 1), new Vector2(46, -26), new Vector2(700, 90), new Vector2(0, 1));
             Halo(title.gameObject, 2);
             string temp = GameState.Started ? $"{DayDisplay.TemperatureOn(GameState.Day)}\u00B0C outside.  " : "";
-            var sub = Txt(frame, "Sub", handFont, 32, PaperInk, TextAnchor.UpperLeft, temp + "Be back before dark. Pick one place.");
+            int coldPct = Mathf.RoundToInt(ScavengeGame.ColdFraction() * 100f);
+            string subText = coldPct > 0
+                ? temp + "The cold cuts your daylight by " + coldPct + "%. Pick one place."
+                : temp + "Be back before dark. Pick one place.";
+            var sub = Txt(frame, "Sub", handFont, 32, PaperInk, TextAnchor.UpperLeft, subText);
             Place(sub.rectTransform, new Vector2(0, 1), new Vector2(50, -108), new Vector2(760, 44), new Vector2(0, 1));
             Halo(sub.gameObject, 1.5f);
 
@@ -112,7 +116,8 @@ namespace CW2.Scavenge
 
             Tips.Show("map", "Choosing where to go",
                 "Click a place on the map to see what's there, how dangerous it is and how much daylight you'll have, then press SET OUT. "
-              + "The far places hold more but give you less time. Changed your mind? Use Back to the shelter, bottom left.", bodyFont);
+              + "Bigger buildings hold more and give you more time to search them, and the colder it gets, the earlier the dark comes. "
+              + "Changed your mind? Use Back to the shelter, bottom left.", bodyFont);
         }
 
         void Update()
@@ -375,12 +380,14 @@ namespace CW2.Scavenge
                 goButton.interactable = false;
                 return;
             }
-            int secs = Mathf.RoundToInt(ScavengeGame.RaidSecondsFor(l.displayName, l.minutesOnSite * 60f));
+            int secs = Mathf.RoundToInt(ScavengeGame.RaidSecondsToday(l.displayName, l.minutesOnSite * 60f));
+            int cold = ScavengeGame.ColdPenaltySeconds(l.displayName, l.minutesOnSite * 60f);
             infoText.text =
                 $"Distance   {l.distance}\n" +
                 $"Danger     {l.danger}\n" +
                 $"Loot       {l.likelyLoot}\n" +
-                $"Time       {secs / 60}:{secs % 60:00} inside";
+                $"Time       {secs / 60}:{secs % 60:00} inside" +
+                (cold > 0 ? $"\n               ({cold}s lost to the cold)" : "");
             noteText.text = l.note;
             goLabel.text = "SET OUT";
             goButton.interactable = true;

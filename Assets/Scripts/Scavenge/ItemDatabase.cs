@@ -11,7 +11,7 @@ namespace CW2.Scavenge
         public string id;
         public string displayName;
         public ItemCategory category;
-        [Tooltip("Food: fullness restored. Medicine: health restored.")]
+        [Tooltip("Food: fullness, every 10 is one Food back at the shelter. Medicine: not used (each item is 1 Medicine, or 1 Medical kit if it takes two cells).")]
         public int value;
         [Tooltip("Cells the item takes up in a grid (width x height).")]
         public int width = 1;
@@ -19,6 +19,14 @@ namespace CW2.Scavenge
         [Tooltip("How many fit in one stack. 1 = never stacks.")]
         public int maxStack = 3;
         public Sprite icon;
+
+        // The same units the shelter uses, so what the player sees out here is what arrives at home.
+        public bool IsMedicalKit => category == ItemCategory.Medicine && width * height > 1;
+        public int Food => category == ItemCategory.Food
+            ? Mathf.Max(1, Mathf.FloorToInt(value / (float)GameConfig.FullnessPerRation + 0.5f)) : 0;
+        public string KindLabel => category == ItemCategory.Food ? "Food" : IsMedicalKit ? "Medical kit" : "Medicine";
+        public string ShelterEffect => category == ItemCategory.Food ? "+" + Food + " food"
+            : IsMedicalKit ? "+1 medical kit, cures a fever that won't break" : "+1 medicine";
     }
 
     [CreateAssetMenu(menuName = "CW2/Item Database", fileName = "ItemDatabase")]
