@@ -1,5 +1,4 @@
 // All tunable numbers live here so balancing never means hunting through code.
-// Every value is a starting point from the design draft, not a final decision.
 public static class GameConfig
 {
     // Length of the blizzard. Teammate suggested 10 or 14 days (7 felt too short).

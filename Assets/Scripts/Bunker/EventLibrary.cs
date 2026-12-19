@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Storylet-style night events. Writers add cards; the program draws and resolves them.
 // Every card offers a real choice (at least two options, each with a cost).
 public class EventOption
 {
@@ -61,7 +60,7 @@ public static class EventLibrary
         g.ClampIll();
     }
 
-    // The protagonist can't go out scavenging tomorrow (the reason is shown in the morning).
+    // The protagonist can't go out scavenging tomorrow.
     static void LockTomorrow(string reason)
     {
         GameState.LockedDay = GameState.Day + 1;

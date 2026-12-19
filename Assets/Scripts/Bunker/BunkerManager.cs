@@ -8,8 +8,7 @@ public class EndingResult
     public string id, title, tier, body;
 }
 
-// Day loop for the bunker half of the game.
-// Add this to one empty GameObject (it adds BunkerUI automatically).
+// Day loop for the bunker part of the game.
 [RequireComponent(typeof(BunkerUI))]
 public class BunkerManager : MonoBehaviour
 {
@@ -462,11 +461,11 @@ public class BunkerManager : MonoBehaviour
         if (oFail)
             return Make("rebellion", "The Door Opens From Inside", "Bad",
                 "In the dark hours the newcomers moved together. Nobody woke who might have stopped them. They took everything and were gone before the snow settled.\n\n"
-              + "Your family wakes to empty shelves and a storm with days left to run.");
+              + "Your family wakes to empty shelves and a snowstorm that still last for days.");
 
         if (fFail)
             return Make("family_leaves", "The Family Walks Out", "Bad",
-                "Your family stopped believing in you. Before dawn they took the food they could carry and left. You and the outsiders are left with empty shelves and the storm.");
+                "Your family stopped believing in you. Before dawn they took the food they could carry and left. You and the outsiders are left with empty shelves and a cold cold storm.");
 
         return null;
     }
@@ -486,13 +485,13 @@ public class BunkerManager : MonoBehaviour
             return Make("fable", "The Wild Goats", "Bad",
                 "The snow stops. By midday the outsiders are at the door with their packs. Your family watches from the corner, and nobody tries to stop them.\n\n"
               + "\"We saw how you treated your own,\" one of the outsiders says on the way out. \"One day new people will come, and you'll do the same to us.\"\n\n"
-              + "Your family leaves the next morning for your wife's sister, without you. You are alone in a house built for fifteen." + favor);
+              + "Your family leaves the next morning for your wife's sister, without you. You are alone in a house that was once filled with life." + favor);
 
         if (fh && !oh)
             return Make("outsiders_leave", "Thaw", "Mixed",
                 "Your family is still beside you, and they still believe in you.\n\n"
               + "The outsiders pack in silence. At the door the oldest of them looks back once. \"You kept your own alive,\" she says. "
-              + "\"Just don't ask us to call it fair.\" They walk out into the melt and don't turn around." + favor);
+              + "\"Just don't ask us to call it fair.\" They walk out and never look back." + favor);
 
         if (!fh && oh)
             return Make("home_gone_cold", "Full House, Cold Hearth", "Mixed",
@@ -516,14 +515,14 @@ public class BunkerManager : MonoBehaviour
         else if (GameState.HasFlag("took_in_some"))
             lines.Add("The grandmother and the boy you let in on the fifth night lived to see the thaw. The two men you left outside were never seen again.");
         else if (GameState.HasFlag("turned_away_wave2"))
-            lines.Add("In spring, the four you turned away on the fifth night were found under the snow by the road. They hadn't made it a mile from your door.");
+            lines.Add("In spring, the four you turned away on the fifth night were found under the snow by the road. They only made it a mile from your door.");
 
         if (GameState.HasFlag("treated_outsider_child"))
             lines.Add("The boy you gave the medicine to was the first one out into the snow when it stopped. His mother never forgot whose pills those were.");
         else if (GameState.HasFlag("mother_found"))
             lines.Add("The mother you went out into the snow for stayed. She never mentioned the medicine again, and neither did you.");
         else if (GameState.HasFlag("mother_lost"))
-            lines.Add("The mother who walked out after you refused her child medicine was never found. The child asked about her every night.");
+            lines.Add("The mother who walked out after you refused her child's medicine was never found. The child asked about her every night.");
 
         if (GameState.HasFlag("ada_in"))
             lines.Add("Ada, the teacher from the school, stayed on after the thaw. By summer she was teaching the children at your kitchen table.");
@@ -559,7 +558,6 @@ public class BunkerManager : MonoBehaviour
         return "\n\n" + string.Join("\n", lines.ToArray());
     }
 
-    // What the winter cost, told in a sentence rather than a list: gentle in the good ending, heavy in the bad ones.
     static string Losses(string id)
     {
         int fam = 0, outs = 0;
@@ -577,7 +575,7 @@ public class BunkerManager : MonoBehaviour
         {
             case "good":
                 return total == 0 ? "\n\nNobody died."
-                    : "\n\nNot everyone made it. You buried " + who + " behind the house before the ground thawed, and every winter you will remember them.";
+                    : "\n\nNot everyone made it. You buried " + who + " behind the house before the ground thawed, and every time you look at snow you will remember them.";
             case "outsiders_leave":
                 return total == 0 ? "\n\nNobody died under your roof. Nobody knows how far the outsiders got."
                     : "\n\nIt cost you. " + Who1 + " didn't live to see the thaw, and nobody knows how far the outsiders got.";
@@ -594,7 +592,7 @@ public class BunkerManager : MonoBehaviour
                 return total == 0 ? "\n\nYou are left with the outsiders, empty shelves and a storm that isn't finished with you."
                     : "\n\n" + Who1 + " already " + lie + " under the snow. You are left with the outsiders, empty shelves and a storm that isn't finished with you.";
         }
-        return "";   // "Nobody Left" already says it all
+        return "";
     }
 
     // "one of the family and two of the outsiders"

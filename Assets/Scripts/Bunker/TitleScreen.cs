@@ -7,7 +7,6 @@ using UnityEngine.InputSystem;
 #endif
 
 // Main menu shown once when the game starts: background picture, the title, Play / Credits / Exit.
-// Built entirely in code on its own canvas, on top of the shelter (which is already set up behind it).
 public class TitleScreen : MonoBehaviour
 {
     const string BackgroundPath = "Title/Background";     // optional: drop a picture here to replace the default

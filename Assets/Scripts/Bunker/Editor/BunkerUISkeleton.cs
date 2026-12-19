@@ -5,10 +5,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Editor helper: Bunker > Create UI Skeleton
-// Builds a starter hierarchy of REAL scene objects (canvas, group sprites, card, panels) and wires every
-// reference on BunkerUI for you. After that, restyle / move / replace anything you like in the editor.
-// Put this file in a folder called "Editor" (e.g. Assets/Scripts/Bunker/Editor/).
+
+// Builds a starter hierarchy of scene objects (canvas, group sprites, card, panels). Used for sharing with teamate.
 public static class BunkerUISkeleton
 {
     [MenuItem("Bunker/Create UI Skeleton")]
@@ -22,7 +20,7 @@ public static class BunkerUISkeleton
             return;
         }
 
-        var knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");   // round placeholder, not a box
+        var knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");   // round placeholder
 
         // ---------- canvas ----------
         var canvasGO = new GameObject("BunkerCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -40,7 +38,7 @@ public static class BunkerUISkeleton
         game.AddComponent<BunkerManager>();            // also adds BunkerUI (RequireComponent)
         var ui = game.GetComponent<BunkerUI>();
 
-        // ---------- background (replace the sprite with your shelter art) ----------
+        // ---------- background ----------
         var bg = Img("Background", root, 0, 0, 1, 1, new Color(.10f, .11f, .14f));
         bg.raycastTarget = false;
 
@@ -51,7 +49,7 @@ public static class BunkerUISkeleton
         ui.medicineText = Txt("MedicineText", root, .75f, .93f, .99f, .99f, "Medicine", 32, TextAlignmentOptions.Right, res);
         ui.reportText = Txt("ReportText", root, .25f, .82f, .75f, .92f, "", 28, TextAlignmentOptions.Top, new Color(.8f, .8f, .85f));
 
-        // ---------- groups: a sprite you click, plus name, count and ration buttons ----------
+        // ---------- groups: a sprite that is clickable, plus name, count and ration buttons ----------
         ui.groups = new GroupView[2];
         ui.groups[0] = MakeGroup(root, 0, "Family", .08f, .38f, new Color(.35f, .50f, .65f), knob);
         ui.groups[1] = MakeGroup(root, 1, "Outsiders", .62f, .92f, new Color(.45f, .60f, .45f), knob);
@@ -60,7 +58,7 @@ public static class BunkerUISkeleton
         ui.scavengeButton = Btn("ScavengeButton", root, .03f, .03f, .17f, .09f, "Go Scavenging", new Color(.35f, .35f, .45f), 26);
         ui.endDayButton = Btn("EndDayButton", root, .80f, .03f, .97f, .12f, "End Day", new Color(.70f, .45f, .15f), 40);
 
-        // ---------- panels (created inactive: tick them on in the Hierarchy to edit them) ----------
+        // ---------- panels ----------
         ui.card = MakeCard(root);
         ui.eventPanel = MakeEventPanel(root);
         ui.endingPanel = MakeEndingPanel(root);

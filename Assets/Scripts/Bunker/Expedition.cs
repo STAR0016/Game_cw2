@@ -57,7 +57,7 @@ public class Expedition
 
     public static int FoodCost(Site s, int count) { return s.days * count * FoodPerPersonPerDay; }
 
-    // Why this site can't be chosen right now (null = it can).
+    // Why this site can't be chosen right now.
     public static string Blocked(Site s, int count)
     {
         if (s.name == GameState.TodayLocation) return "You went there today";

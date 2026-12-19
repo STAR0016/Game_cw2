@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Picks the line shown on a group card.
-// Priority (most specific first): flag line > trend line > combo line > composed tier line.
+
 // Never returns the same line twice in a row for a group.
 public static class DescriptionPool
 {
@@ -24,7 +23,7 @@ public static class DescriptionPool
     };
     static readonly string[] trendUp =
     {
-        "People seem a little lighter than yesterday.",
+        "The mood seem a little lighter than yesterday.",
         "Someone nods at you. It's been a while.",
     };
 

@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// The ending screen. Put this on the panel's root object.
+// The ending screen.
 public class EndingPanelView : MonoBehaviour
 {
     public TMP_Text titleText;

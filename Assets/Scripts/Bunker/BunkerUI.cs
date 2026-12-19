@@ -9,16 +9,13 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 #endif
 
-// Connects the scene's UI objects to the game logic.
-// You design the layout in the scene; this script only needs the references below.
-// Any reference you leave empty is simply skipped, so you can delete parts of the layout freely.
+
 public class BunkerUI : MonoBehaviour
 {
     [Header("HUD")]
     public TMP_Text dayText;
     public TMP_Text foodText;
     public TMP_Text medicineText;
-    [Tooltip("{0} is replaced by the number. Use just {0} if you show an icon next to it.")]
     public string foodFormat = "Food {0}";
     public string medicineFormat = "Medicine {0}";
     public string medicalKitFormat = "   Kits {0}";
@@ -29,7 +26,7 @@ public class BunkerUI : MonoBehaviour
     [Header("Groups: index 0 = Family, 1 = Outsiders")]
     public GroupView[] groups = new GroupView[2];
 
-    [Header("Panels (can stay active in the scene while you design; they hide themselves on Play)")]
+    [Header("Panels")]
     public GroupCardView card;
     public EventPanelView eventPanel;
     public EndingPanelView endingPanel;
@@ -44,7 +41,7 @@ public class BunkerUI : MonoBehaviour
 
     public BunkerManager Manager { get; private set; }
     DayDisplay dayDisplay;
-    ShelterSkin skin;   // the "Ember" look; when present it replaces the scene's HUD, buttons and panels
+    ShelterSkin skin;
 
     // ====================== setup ======================
 
@@ -262,7 +259,6 @@ public class BunkerUI : MonoBehaviour
         if (eventPanel != null) eventPanel.Hide();
         if (skin != null)
         {
-            // Good ending: Continue -> credits -> main menu. Every other ending: "Play again" takes you to the main menu.
             if (e.id == "good") skin.ShowEnding(e, () => EndCredits.Show(Manager.ReturnToMenu), "Continue  →");
             else skin.ShowEnding(e, () => Manager.ReturnToMenu());
             return;

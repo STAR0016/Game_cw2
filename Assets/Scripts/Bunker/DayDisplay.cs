@@ -4,14 +4,11 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Makes the passing of days obvious:
-//  - a full-screen "DAY 4" card (with temperature and days left) every time a new day starts
-//  - a 10-box calendar strip under the day text: past days crossed out, today highlighted
-// Built entirely at runtime by BunkerUI, so nothing has to be set up in the scene.
+
 public class DayDisplay : MonoBehaviour
 {
     // Outside temperature per day: a mild start, the darkest (coldest) days just before the end, slight relief on day 10.
-    // Colder days make illness more likely (hidden, see GameConfig.Cold*).
+    // Colder days make illness more likely.
     static readonly int[] Temperatures = { -2, -5, -8, -11, -14, -17, -21, -25, -30, -27 };
 
     public static int TemperatureOn(int day)

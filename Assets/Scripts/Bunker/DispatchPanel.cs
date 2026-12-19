@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// "Send a team" window, built at runtime by BunkerUI (nothing to set up in the scene), in the Ember look.
+// "Send a team" window, built at runtime by BunkerUI, in the Ember look.
 // Pick a group by its portrait or name, how many go (1-2) and where; the cost and return day are shown before sending.
 public class DispatchPanel : MonoBehaviour
 {

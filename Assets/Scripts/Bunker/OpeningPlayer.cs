@@ -175,7 +175,7 @@ public class OpeningPlayer : MonoBehaviour
         var old = layers[1 - front];
         front = 1 - front;
         img.texture = tex;
-        old.transform.SetSiblingIndex(1);   // [0 black] [1 old slide] [2 new slide] [band, caption, ...]
+        old.transform.SetSiblingIndex(1);   // [0 black] [1 old slide] [2 new slide] [band, caption, etc?]
         img.transform.SetSiblingIndex(2);
         FitCover(img, tex);
 

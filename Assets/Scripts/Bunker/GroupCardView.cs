@@ -2,8 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// One card shared by both groups: only the data changes.
-// Put this on the card's root object. Bars show length only (no numbers).
+
 public class GroupCardView : MonoBehaviour
 {
     [Header("Content")]

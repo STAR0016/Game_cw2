@@ -10,17 +10,14 @@ using UnityEngine.Rendering.Universal;
 
 namespace CW2.Scavenge.EditorTools
 {
-    /// <summary>
-    /// Turns the Mixamo downloads in Assets/Art/Character into a ready-to-use player character:
-    /// Humanoid import (all clips share Player_Skin's avatar), clip settings, a 2D-lit material,
-    /// an Animator Controller and the PlayerCharacter prefab. Menu: CW2 / Set Up Player Character.
-    /// </summary>
+    // Turns the Mixamo downloads in Assets/Art/Character into a ready-to-use player character.
+    // Humanoid import , clip settings, a 2D-lit material, an Animator Controller and the PlayerCharacter prefab. Menu: CW2 / Set Up Player Character.
     public static class CharacterSetup
     {
         public const string Dir = "Assets/Art/Character";
-        /// <summary>The look: the survivor model (rigged, no animation).</summary>
+        // The look: the survivor model (rigged, no animation).
         public const string Skin = Dir + "/Player_Skin.fbx";
-        /// <summary>Mixamo idle (on the old Alex model); it also defines the avatar every Mixamo clip uses.</summary>
+        // Mixamo idle (on the old Alex model); it also defines the avatar every Mixamo clip uses.
         public const string IdleFile = Dir + "/Anim_Idle.fbx";
         public const string PrefabPath = Dir + "/PlayerCharacter.prefab";
         const string ControllerPath = Dir + "/PlayerCharacter.controller";
@@ -36,14 +33,14 @@ namespace CW2.Scavenge.EditorTools
         public static void Setup()
         {
             if (EditorApplication.isPlaying) { Debug.LogWarning("[CW2] Stop Play mode first, then run this menu again."); return; }
-            // 1. The Mixamo skeleton (from the idle file) gives the avatar for all Mixamo clips.
+            // The Mixamo skeleton (from the idle file) gives the avatar for all Mixamo clips.
             ConfigureModel(IdleFile, null, "Idle");
             var mixamoAvatar = AssetDatabase.LoadAllAssetsAtPath(IdleFile).OfType<Avatar>().FirstOrDefault();
             if (mixamoAvatar == null || !mixamoAvatar.isHuman) { Debug.LogError("[CharacterSetup] Anim_Idle has no humanoid avatar"); return; }
             foreach (var (state, file) in Clips)
                 if (file != IdleFile) ConfigureModel(file, mixamoAvatar, state);
 
-            // 2. The look has its own skeleton: Humanoid retargets the Mixamo clips onto it.
+            // The look has its own skeleton: Humanoid retargets the Mixamo clips onto it.
             var skinImp = (ModelImporter)AssetImporter.GetAtPath(Skin);
             skinImp.animationType = ModelImporterAnimationType.Human;
             skinImp.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
@@ -54,7 +51,7 @@ namespace CW2.Scavenge.EditorTools
             if (avatar == null || !avatar.isValid || !avatar.isHuman) { Debug.LogError("[CharacterSetup] Player_Skin did not map to a humanoid avatar"); return; }
             Debug.Log("[CharacterSetup] skin avatar OK");
 
-            // 3. Textures packed inside the FBX -> real files, then our material.
+            // Textures packed inside the FBX -> real files, then our material.
             string skinTexDir = Dir + "/Textures_Survivor";
             Directory.CreateDirectory(skinTexDir);
             ((ModelImporter)AssetImporter.GetAtPath(Skin)).ExtractTextures(skinTexDir);
@@ -81,7 +78,7 @@ namespace CW2.Scavenge.EditorTools
             mat.SetColor("_White", new Color(0.95f, 0.97f, 1f, 1f));
             EditorUtility.SetDirty(mat);
 
-            // 4. Animator Controller: four states, switched from code with CrossFade.
+            //Anim ator Controller: four states
             AssetDatabase.DeleteAsset(ControllerPath);
             var ctrl = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
             var sm = ctrl.layers[0].stateMachine;
@@ -93,7 +90,7 @@ namespace CW2.Scavenge.EditorTools
                 if (state == "Idle") sm.defaultState = st;
             }
 
-            // 5. Prefab: the model with our material, animator and 2D sorting.
+            // Prefab: the model with our material, animator and 2D sorting.
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(Skin);
             var go = (GameObject)PrefabUtility.InstantiatePrefab(model);
             PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
@@ -173,10 +170,8 @@ namespace CW2.Scavenge.EditorTools
             graph.Destroy();
         }
 
-        /// <summary>
-        /// Renders the four actions side by side to Logs/previews/Character.png and logs the model's
-        /// height and how far each pose drifts from the origin (should be ~0).
-        /// </summary>
+        // Renders the four actions side by side to Logs/previews/Character.png and logs the model's
+        // height and how far each pose drifts from the origin (should be ~0).
         [MenuItem("CW2/Export Character Preview")]
         public static void Preview()
         {

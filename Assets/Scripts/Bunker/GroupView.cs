@@ -3,9 +3,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// Put this on the sprite (an Image) that represents a group.
-// Hovering highlights it, clicking opens that group's stat card.
-// Everything except "portrait" is optional: leave a field empty and that feature is skipped.
 public class GroupView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     [Tooltip("0 = Family, 1 = Outsiders")]

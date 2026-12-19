@@ -3,7 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// The night-event popup. Put this on the panel's root object.
 // Up to 3 option buttons; each button needs a TMP text child for its label.
 public class EventPanelView : MonoBehaviour
 {
